@@ -67,7 +67,8 @@ html:not(.dark) .go{color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:end}.row label{font-size:12px;color:var(--mute)}.row label input,.row label select{display:block;margin-top:4px}
 .status{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--card);border-left:3px solid var(--line);color:var(--mute);white-space:pre-wrap}.status.good{border-color:var(--ok);color:var(--ok)}.status.err{border-color:var(--err);color:var(--err)}
 .hint{margin-top:10px;font-size:12px;color:var(--mute)}
-footer{text-align:center;padding:22px 16px;font-size:12px;color:var(--mute)}
+footer{text-align:center;padding:22px 16px calc(30px + env(safe-area-inset-bottom));font-size:12px;color:var(--mute)}
+footer .footer-credit{display:block;margin-top:5px;font-weight:600;letter-spacing:.01em;color:var(--mute)}
 @media(max-width:800px){.sub,.pill{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -182,12 +183,39 @@ body{padding-bottom:72px}main{padding:12px}.grid{grid-template-columns:repeat(va
 #files{margin-top:12px}
 #hint{padding:0 2px}
 .workspace-frame .wv{margin-top:12px}
-.aud-zoombar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
-.aud-zoombar strong{font-size:12px;margin-right:auto}
-.aud-zoombar button{min-width:36px}
-.aud-zoombar input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--cy)}
-.aud-zoombar output{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);min-width:64px;text-align:right}
+.aud-zoombar{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);min-width:0}
+.aud-zoombar strong{font-size:12px;line-height:1.4}
+.aud-zoom-buttons{display:flex;align-items:center;justify-content:center;gap:8px}
+.aud-zoom-buttons .btn{min-width:42px;min-height:40px;justify-content:center}
+.aud-pan-row{display:flex;align-items:center;gap:10px;min-width:0}
+.aud-pan-row input[type=range]{flex:1;min-width:0;width:100%;padding:0;accent-color:var(--cy);touch-action:pan-x}
+.aud-pan-row output{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);min-width:64px;text-align:right;white-space:nowrap}
 .aud-viewlabel{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);display:flex;justify-content:space-between;gap:10px;margin-top:5px}
+/* Mobile ergonomics and optional lightweight preview */
+.workspace-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.preview-toggle{font-size:12px;padding:7px 10px;white-space:nowrap;min-height:34px}
+.workspace-frame.preview-hidden #studio .cw,
+.workspace-frame.preview-hidden #studio .wv,
+.workspace-frame.preview-hidden #studio .upv{display:none!important}
+.workspace-frame.preview-hidden #studio canvas{display:none!important}
+.workspace-frame.preview-hidden #studio .tb{margin-bottom:8px}
+@media(max-width:600px){
+ .workspace-top{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+ .workspace-heading{align-items:flex-start;flex-direction:column;gap:1px}
+ .workspace-local{font-size:10px}
+ .preview-toggle{font-size:11px;padding:7px 9px}
+ .workspace-frame>#controls{display:flex;flex-wrap:wrap;align-items:stretch}
+ .workspace-frame>#controls>*{min-width:0;max-width:100%}
+ .workspace-frame .tb{gap:7px;flex-wrap:wrap}
+ .workspace-frame .tb .btn{flex:1 1 auto;min-width:0}
+ .workspace-frame .cw{width:100%;overflow-x:auto}
+ .workspace-frame .ci{max-width:100%;margin-inline:auto}
+ .workspace-frame canvas{max-width:100%;height:auto}
+ .export-caption{align-items:flex-start;flex-direction:column;gap:3px}
+ .export-actions{grid-template-columns:1fr}
+ .export-actions .btn{width:100%;min-height:48px}
+ #files .file{min-width:0;max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){.btn,.go{transition:none}.btn:hover,.btn:active,.go:hover,.go:active{transform:none}}
 @media(max-width:600px){
  .workspace-frame{padding:10px;margin-top:12px}
@@ -197,7 +225,19 @@ body{padding-bottom:72px}main{padding:12px}.grid{grid-template-columns:repeat(va
  .export-area{padding:12px}
  .export-actions{display:grid;grid-template-columns:1fr 1fr}
  .export-actions #run{min-width:0}
- .aud-zoombar{gap:6px}
+ .aud-zoombar{padding:10px;gap:8px}
+ .aud-zoom-buttons{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;width:100%}
+ .aud-zoom-buttons .btn{width:100%;min-width:0;min-height:44px;padding:8px 10px}
+ .aud-pan-row{width:100%;gap:8px}
+ .aud-pan-row input[type=range]{height:32px}
+ .aud-pan-row output{min-width:52px;font-size:12px}
+ .workspace-frame .wv{width:100%;max-width:100%;margin-top:10px}
+ .workspace-frame .wv canvas{width:100%;height:118px}
+ .workspace-frame .hd{width:34px;margin-left:-17px}
+ .workspace-frame .hd::after{width:18px;height:42px;margin-top:-21px}
+ .workspace-frame .wtm{font-size:10px}
+ .aud-viewlabel{font-size:12px}
+ footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 </style></head><body>
 <header><div class="bar">
@@ -213,7 +253,7 @@ body{padding-bottom:72px}main{padding:12px}.grid{grid-template-columns:repeat(va
 <div class="drop" id="drop"><div class="big" id="dico"></div><b>Déposez vos fichiers ici</b><p>ou choisissez-les sur votre appareil</p><button class="btn" id="browse">Choisir des fichiers</button><input type="file" id="picker" hidden></div>
 <div class="files" id="files"></div>
 <div class="workspace-frame" id="workspaceFrame">
-  <div class="workspace-top"><span class="workspace-kicker">ESPACE DE TRAVAIL</span><span class="workspace-local">Traitement dans le navigateur</span></div>
+  <div class="workspace-top"><div class="workspace-heading"><span class="workspace-kicker">ESPACE DE TRAVAIL</span><span class="workspace-local">Traitement dans le navigateur</span></div><button class="btn preview-toggle" id="previewToggle" type="button" aria-pressed="false">Masquer l’aperçu</button></div>
   <div class="row" id="controls"></div>
   <div id="studio"></div>
   <div class="workspace-empty" id="workspaceEmpty">Les réglages et l’aperçu apparaîtront ici après l’ajout d’un fichier.</div>
@@ -224,7 +264,7 @@ body{padding-bottom:72px}main{padding:12px}.grid{grid-template-columns:repeat(va
 </div>
 <div class="pbar" id="pbar" role="progressbar" aria-label="Progression" hidden><i></i></div><div class="status" id="status">En attente de fichiers.</div><div class="hint" id="hint"></div></section>
 </main></div><nav class="bnav" id="bnav" aria-label="Modules"></nav>
-<footer>Converter Web Studio · vos fichiers ne sont jamais envoyés à un serveur · bibliothèques chargées depuis un CDN</footer>
+<footer>Converter Web Studio · vos fichiers ne sont jamais envoyés à un serveur · bibliothèques chargées depuis un CDN<span class="footer-credit">@BoodmanDiouf · Version 1.1.0</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script><script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script><script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script><script src="https://cdn.jsdelivr.net/npm/ag-psd@28/dist/bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (()=>{const $=s=>document.querySelector(s);
@@ -286,7 +326,15 @@ function pages(s,n){const a=[];for(const x of s.split(',')){const m=x.trim().mat
 
 const PF=(f,n,N)=>f==='2'?'Page '+n:f==='3'?n+' / '+N:f==='4'?'Page '+n+' sur '+N:''+n,esc=v=>v.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),CH={k:'#000',r:'#d91a1a',b:'#1a4dd9',w:'#fff',y:'#ffe600'},CL={k:[0,0,0],r:[.85,.1,.1],b:[.1,.3,.85],w:[1,1,1],y:[1,.9,0]};let AN=[];const initW=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'},PC=new WeakMap(),pj=async f=>{initW();let p=PC.get(f);if(!p){p=pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;PC.set(f,p);p.catch(()=>PC.delete(f))}return p};
 async function draw(c,n,w){const g=await PJ.getPage(n),v=g.getViewport({scale:w/g.getViewport({scale:1}).width}),x=c.getContext('2d');c.width=v.width;c.height=v.height;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await g.render({canvasContext:x,viewport:v}).promise}
-let STP=null,STK=0,STERR='';function studio(){const k=++STK;const em=$('#workspaceEmpty');if(em)em.style.display=files.length?'none':'';return STP=studio0(k)}
+let STP=null,STK=0,STERR='';
+function initPreviewToggle(){
+ const frame=$('#workspaceFrame'),btn=$('#previewToggle');if(!frame||!btn)return;
+ const hidden=frame.classList.toggle('preview-hidden');
+ btn.textContent=hidden?'Afficher l’aperçu':'Masquer l’aperçu';
+ btn.setAttribute('aria-pressed',String(hidden));
+}
+$('#previewToggle').onclick=initPreviewToggle;
+function studio(){const k=++STK;const em=$('#workspaceEmpty');if(em)em.style.display=files.length?'none':'';return STP=studio0(k)}
 async function studio0(tk){const st=$('#studio');st.innerHTML='';st.className='';G=[];PJ=null;STERR='';audStop();$('#controls').style.display='';if(!(EDT.includes(tool.id)||IMGP.includes(tool.id))||!files.length)return;try{say('Chargement de l’aperçu…');bar(null);if(tool.id==='audiocut'){await audUI(st);bar('hide');return}if(tool.id==='imgcrop'||IMGP.includes(tool.id)){await imgUI(st);say($('#hint').textContent);bar('hide');return}PJ=await pj(files[0]);if(tk!==STK)return;if(tool.id==='crop'){cp=0;CB=Array.from({length:PJ.numPages},()=>[.06,.06,.94,.94]);await cropUI(st)}else if(tool.id==='edit'){cp=0;await editUI(st)}else if(tool.id==='sign'){cp=0;await signUI(st)}else if(tool.id==='redact'){cp=0;await redUI(st)}else if(tool.id==='forms'){cp=0;await formUI(st)}else if(tool.id==='watermark'||tool.id==='pagenum')await prevUI(st);else{G=Array.from({length:PJ.numPages},(_,i)=>({n:i+1,r:0,d:0,s:0}));gridUI(st)}say(PJ.numPages+' page(s) chargée(s). '+$('#hint').textContent);bar('hide')}catch(e){console.error(e);STERR=/password/i.test(e.message)?'PDF protégé par mot de passe (utilisez « Déverrouiller » d’abord).':'PDF illisible ('+e.message+'). Essayez « Réparer un PDF ».';say('Erreur : '+STERR,'err')}}
 function gridUI(st){const t=tool.id;st.innerHTML=(t==='rotate'?'<div class="tb"><button class="btn" id="ra">↻ Tout pivoter</button></div>':t==='split'?'<div class="tb"><button class="btn" id="sa">Tout sélectionner / désélectionner</button></div>':'')+'<div class="pg" id="pg"></div>';
 const bt=(a,l,ti)=>`<button class="mini" data-a="${a}" title="${ti}" aria-label="${ti}">${l}</button>`;
@@ -298,7 +346,7 @@ function upd(){const b=$('#pg');if(!b)return;G.forEach((x,i)=>{x.el.classList.to
 async function cropUI(st){st.innerHTML='<div class="tb"><button class="btn" id="cpv" aria-label="Page précédente">‹</button><b id="cpn"></b><button class="btn" id="cnx" aria-label="Page suivante">›</button><label class="ck"><input type="checkbox" id="call" checked> Même cadre pour toutes les pages</label><button class="btn" id="crs">Page entière</button></div><div class="cw"><div class="ci"><canvas id="cc"></canvas><div id="cb"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>';
 const cb=$('#cb'),ci=st.querySelector('.ci');let dr=null;
 const pos=()=>{const b=CB[cp];Object.assign(cb.style,{left:b[0]*100+'%',top:b[1]*100+'%',width:(b[2]-b[0])*100+'%',height:(b[3]-b[1])*100+'%'});if(window.cropSync)cropSync()};CPOS=pos;
-const show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,720);pos()};
+const show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,Math.min(720,Math.max(320,window.innerWidth-64)));pos()};
 $('#cpv').onclick=()=>{if(cp>0){cp--;show()}};$('#cnx').onclick=()=>{if(cp<PJ.numPages-1){cp++;show()}};$('#crs').onclick=()=>{CB[cp]=[0,0,1,1];pos()};
 cb.onpointerdown=e=>{e.preventDefault();cb.setPointerCapture(e.pointerId);dr={h:e.target.dataset.h||'m',x:e.clientX,y:e.clientY,b:[...CB[cp]]}};
 cb.onpointermove=e=>{if(!dr)return;const r=ci.getBoundingClientRect(),dx=(e.clientX-dr.x)/r.width,dy=(e.clientY-dr.y)/r.height,b=[...dr.b],h=dr.h,c=v=>Math.min(1,Math.max(0,v)),M=.04;
@@ -307,7 +355,7 @@ else{if(h.includes('w'))b[0]=Math.min(b[2]-M,c(b[0]+dx));if(h.includes('e'))b[2]
 cb.onpointerup=cb.onpointercancel=()=>{dr=null};await show()}
 
 async function ras(j,sc,q){const o=await PDFLib.PDFDocument.create();for(let n=1;n<=j.numPages;n++){say(`Page ${n} / ${j.numPages}…`);const g=await j.getPage(n),w=g.getViewport({scale:1}),v=g.getViewport({scale:sc}),c=document.createElement('canvas'),x=c.getContext('2d');c.width=v.width;c.height=v.height;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await g.render({canvasContext:x,viewport:v}).promise;const m=await o.embedJpg(await(await new Promise(r=>c.toBlob(r,'image/jpeg',q))).arrayBuffer());o.addPage([w.width,w.height]).drawImage(m,{x:0,y:0,width:w.width,height:w.height})}return o.save()}
-async function prevUI(st){st.innerHTML='<div class="cw"><div class="ci"><canvas id="cc"></canvas><div id="ov" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div></div>';const g=await PJ.getPage(1),W=g.getViewport({scale:1}).width,N=PJ.numPages;await draw($('#cc'),1,720);
+async function prevUI(st){st.innerHTML='<div class="cw"><div class="ci"><canvas id="cc"></canvas><div id="ov" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div></div>';const g=await PJ.getPage(1),W=g.getViewport({scale:1}).width,N=PJ.numPages;await draw($('#cc'),1,Math.min(720,Math.max(320,window.innerWidth-64)));
 const up=()=>{const cc=$('#cc');if(!cc)return;const k=cc.clientWidth/W,d=document.createElement('div');d.style.cssText='position:absolute;white-space:nowrap;font-family:Helvetica,Arial,sans-serif';
 if(tool.id==='watermark'){const tx=$('#wm').value||' ',c=document.createElement('canvas').getContext('2d');c.font='bold 100px Helvetica,Arial,sans-serif';const s=Math.min(60,W*.75/(c.measureText(tx).width/100));d.textContent=tx;d.style.cssText+=`;left:50%;top:50%;transform:translate(-50%,-50%) rotate(35deg);font-weight:700;font-size:${s*k}px;color:rgb(166,31,31);opacity:${$('#opacity').value}`}
 else{const s=+$('#ps').value,p=$('#pp').value;d.textContent=PF($('#pf').value,1,N);d.style.cssText+=`;font-size:${s*k}px;color:#333;${p[0]==='b'?'bottom':'top'}:${20*k}px;${p[1]==='c'?'left:50%;transform:translateX(-50%)':p[1]==='r'?'right:'+28*k+'px':'left:'+28*k+'px'}`}
@@ -316,7 +364,7 @@ async function editUI(st){AN=Array.from({length:PJ.numPages},()=>[]);
 st.innerHTML='<div class="tb"><select id="et" aria-label="Outil"><option value="text">Outil : Texte</option><option value="rect">Outil : Rectangle</option><option value="draw">Outil : Dessin</option></select><select id="ec" aria-label="Couleur"><option value="k">Noir</option><option value="r">Rouge</option><option value="b">Bleu</option><option value="w">Blanc</option><option value="y">Jaune (surligneur)</option></select><select id="es" aria-label="Taille du texte"><option value=".02">Texte petit</option><option value=".03" selected>Texte moyen</option><option value=".05">Texte grand</option></select><button class="btn" id="eu">Annuler</button><button class="btn" id="ex">Vider la page</button></div><div class="tb"><button class="btn" id="cpv" aria-label="Page précédente">‹</button><b id="cpn"></b><button class="btn" id="cnx" aria-label="Page suivante">›</button></div><div class="cw"><div class="ci"><canvas id="cc"></canvas><svg id="sv" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></svg></div></div>';
 const sv=$('#sv');let AR=1,cur=null;
 const rd=()=>{sv.innerHTML=AN[cp].map(a=>{const c=CH[a.c],o=a.c==='y'?.4:1;return a.t==='rect'?`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${c}" opacity="${o}"/>`:a.t==='text'?`<text x="${a.x}" y="${a.y}" font-size="${a.s}" font-family="Helvetica,Arial,sans-serif" fill="${c}" opacity="${o}">${esc(a.v)}</text>`:`<polyline points="${a.p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width=".004" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`}).join('')};
-const show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,720);AR=$('#cc').height/$('#cc').width;sv.setAttribute('viewBox','0 0 1 '+AR);rd()};
+const show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,Math.min(720,Math.max(320,window.innerWidth-64)));AR=$('#cc').height/$('#cc').width;sv.setAttribute('viewBox','0 0 1 '+AR);rd()};
 const pt=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height*AR]};
 sv.onpointerdown=e=>{e.preventDefault();const t=$('#et').value,c=$('#ec').value,[x,y]=pt(e);if(t==='text'){const v=prompt('Texte à ajouter :');if(v){const z=+$('#es').value;AN[cp].push({t:'text',x,y:y+z*.8,s:z,c,v})}}else{sv.setPointerCapture(e.pointerId);cur=t==='rect'?{t,c,x,y,w:0,h:0,x0:x,y0:y}:{t,c,p:[[x,y]]};AN[cp].push(cur)}rd()};
 sv.onpointermove=e=>{if(!cur)return;const[x,y]=pt(e);if(cur.t==='rect'){cur.x=Math.min(x,cur.x0);cur.y=Math.min(y,cur.y0);cur.w=Math.abs(x-cur.x0);cur.h=Math.abs(y-cur.y0)}else cur.p.push([x,y]);rd()};
@@ -544,7 +592,7 @@ while(st.length){const p=st.pop();if(seen[p]||dist(p)>tol)continue;seen[p]=1;con
 for(let p=0;p<w*h;p++){if(seen[p])d[p*4+3]=0;else{const X=p%w,Y=(p-X)/w;if((X>0&&seen[p-1])||(X<w-1&&seen[p+1])||(Y>0&&seen[p-w])||(Y<h-1&&seen[p+w]))d[p*4+3]=Math.round(255*Math.min(1,dist(p)/(tol*2.2)))}}x.putImageData(id,0,0);return c}
 async function scanRects(res){const out=[];for(let n=1;n<=PJ.numPages;n++){const g=await PJ.getPage(n),v=g.getViewport({scale:1}),tc=await g.getTextContent();for(const it of tc.items){const s=it.str;if(!s)continue;for(const re of res){re.lastIndex=0;let m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}if(re.__min&&m[0].replace(/\D/g,'').length<re.__min)continue;const[vx,vy]=v.convertToViewportPoint(it.transform[4],it.transform[5]),hh=Math.abs(it.transform[3])||it.height||10,ww=it.width||0,L=s.length;out.push({p:n-1,x:(vx+m.index/L*ww-1)/v.width,y:(vy-hh*.95)/v.width,w:(m[0].length/L*ww+2)/v.width,h:hh*1.2/v.width})}}}}return out}
 const PGNAV='<div class="tb"><button class="btn" id="cpv" aria-label="Page précédente">‹</button><b id="cpn"></b><button class="btn" id="cnx" aria-label="Page suivante">›</button></div>',PGVIEW='<div class="cw"><div class="ci"><canvas id="cc"></canvas><svg id="sv" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></svg></div></div>';
-function pgBind(rd,pre){let AR=1;const sv=$('#sv'),show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,720);AR=$('#cc').height/$('#cc').width;sv.setAttribute('viewBox','0 0 1 '+AR);rd()};$('#cpv').onclick=()=>{if(cp>0){cp--;show()}};$('#cnx').onclick=()=>{if(cp<PJ.numPages-1){cp++;show()}};return{sv,show,AR:()=>AR,pt:e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height*AR]}}}
+function pgBind(rd,pre){let AR=1;const sv=$('#sv'),show=async()=>{$('#cpn').textContent=`Page ${cp+1} / ${PJ.numPages}`;await draw($('#cc'),cp+1,Math.min(720,Math.max(320,window.innerWidth-64)));AR=$('#cc').height/$('#cc').width;sv.setAttribute('viewBox','0 0 1 '+AR);rd()};$('#cpv').onclick=()=>{if(cp>0){cp--;show()}};$('#cnx').onclick=()=>{if(cp<PJ.numPages-1){cp++;show()}};return{sv,show,AR:()=>AR,pt:e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height*AR]}}}
 function rectDrag(B,list,done){let cur=null;const{sv,pt}=B;sv.onpointerdown=e=>{if(e.target.closest('[data-i]'))return;e.preventDefault();sv.setPointerCapture(e.pointerId);const[x,y]=pt(e);cur={x,y,w:0,h:0,x0:x,y0:y};list().push(cur)};sv.onpointermove=e=>{if(!cur)return;const[x,y]=pt(e);cur.x=Math.min(x,cur.x0);cur.y=Math.min(y,cur.y0);cur.w=Math.abs(x-cur.x0);cur.h=Math.abs(y-cur.y0);done(0)};sv.onpointerup=sv.onpointercancel=()=>{if(cur&&(cur.w<.008||cur.h<.008)){const l=list(),i=l.indexOf(cur);if(i>=0)l.splice(i,1)}else if(cur)done(cur);cur=null;done(0)}}
 async function redUI(st){RD=Array.from({length:PJ.numPages},()=>[]);st.innerHTML='<div class="tb"><label class="ck"><input type="checkbox" id="rE" checked> E-mails</label><label class="ck"><input type="checkbox" id="rT" checked> Téléphones</label><label class="ck"><input type="checkbox" id="rI" checked> IBAN</label><label class="ck"><input type="checkbox" id="rN"> Longs numéros (cartes, sécu)</label><input id="rX" placeholder="Texte précis à censurer (optionnel)"><button class="btn" id="rD">Détecter dans tout le document</button></div>'+PGNAV+'<div class="tb"><button class="btn" id="eu">Annuler</button><button class="btn" id="ex">Vider la page</button></div>'+PGVIEW;
 const rd=()=>{B.sv.innerHTML=RD[cp].map(a=>`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="rgba(0,0,0,.6)" stroke="#e11d48" stroke-width=".003"/>`).join('')},B=pgBind(rd);rectDrag(B,()=>RD[cp],rd);
@@ -591,7 +639,7 @@ async function audUI(st){
  <div class="tb"><label class="pxl">Début (s)<input type="number" id="au_s" step="0.01" min="0"></label><label class="pxl">Fin (s)<input type="number" id="au_e" step="0.01" min="0"></label><b id="adu"></b></div>
  <div class="wv" id="wv"><canvas id="wc" width="${W}" height="150"></canvas><div class="hd" id="hl"></div><div class="hd" id="hr"></div><div class="phd" id="ph"></div></div>
  <div class="wtm"><span id="wleft">0:00</span><span id="wright">${fmtT(dur)}</span></div>
- <div class="aud-zoombar"><strong>Précision de la sélection</strong><button class="btn" type="button" id="azout" aria-label="Dézoomer" title="Dézoomer">−</button><button class="btn" type="button" id="azreset">Vue complète</button><button class="btn" type="button" id="azin" aria-label="Zoomer" title="Zoomer">+</button><input type="range" id="apan" min="0" max="1000" value="0" aria-label="Déplacer la vue dans l’audio"><output id="azlevel">100 %</output></div>
+ <div class="aud-zoombar"><strong>Précision de la sélection</strong><div class="aud-zoom-buttons"><button class="btn" type="button" id="azout" aria-label="Dézoomer" title="Dézoomer">−</button><button class="btn" type="button" id="azreset">Vue complète</button><button class="btn" type="button" id="azin" aria-label="Zoomer" title="Zoomer">+</button></div><div class="aud-pan-row"><input type="range" id="apan" min="0" max="1000" value="0" aria-label="Déplacer la vue dans l’audio"><output id="azlevel">100 %</output></div></div>
  <div class="aud-viewlabel"><span id="avstart">Vue : 0:00</span><span id="avend">${fmtT(dur)}</span></div>`;
  const col=getComputedStyle(document.documentElement).getPropertyValue('--c-media').trim()||'#d97706',x=$('#wc').getContext('2d');
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
