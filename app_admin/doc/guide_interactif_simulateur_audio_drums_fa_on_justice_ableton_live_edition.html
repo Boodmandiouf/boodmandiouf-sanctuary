@@ -81,6 +81,94 @@
     .pad-hit {
       animation: pulse-pad 0.15s ease-out;
     }
+
+    /* Section Sources & Matériel Justice / Ableton / VST */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.gear-card {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.gear-card h4 {
+  margin: 0 0 0.6rem 0;
+  color: #f59e0b;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gear-badge {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.gear-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.gear-list li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid #334155;
+}
+.gear-list li strong {
+  color: #f8fafc;
+}
+.gear-recipe {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+}
+
+/* Encart Piège Classique & Réglages Internes VST */
+.vst-trap-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+}
+.vst-trap-box h4 {
+  margin: 0 0 0.5rem 0;
+  color: #fca5a5;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.vst-trap-steps {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.vst-trap-steps li {
+  margin-bottom: 0.35rem;
+}
+.vst-trap-steps strong {
+  color: #f8fafc;
+}
+
   </style>
 </head>
 <body class="bg-gray-50 text-gray-900 dark:bg-studio-bg dark:text-gray-100 min-h-screen antialiased selection:bg-yellow-500 selection:text-black">
@@ -683,7 +771,83 @@
         </label>
       </div>
     </section>
+    <section class="card" id="sources-materiel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+    <div>
+      <h2 style="margin:0;">🎛️ Sources Fiables : Machines, Ableton Core &amp; VST</h2>
+      <p style="margin:0.3rem 0 0 0; font-size:0.88rem; color:#94a3b8;">
+        Références vérifiées pour composer tes couches (Layering) sans perdre de temps à chercher des samples.
+      </p>
+    </div>
+  </div>
 
+  <div class="gear-grid">
+    <!-- Carte 1 : Hardware / Samples documentés -->
+    <div class="gear-card">
+      <h4>1. Boîtes à rythmes (Sources Justice) <span class="gear-badge">Hardware / Samples</span></h4>
+      <ul class="gear-list">
+        <li><strong>LinnDrum &amp; LM-1 :</strong> Claps, toms et caisses claires 8-bit ultra-secs (esthétique disco/funk 80s type <em>Cross</em>).</li>
+        <li><strong>Oberheim DMX :</strong> Snare et rimshot très claquants, parfaits pour la couche d'attaque aiguë (+5 à +10 ms).</li>
+        <li><strong>Roland TR-707 :</strong> Hi-hats, rides et claps PCM secs qui encaissent la saturation sans baver dans le bas.</li>
+        <li><strong>Roland TR-808 :</strong> Uniquement le <em>Kick sub</em> coupé au-dessus de 120–150 Hz pour le poids grave (<em>Safe and Sound</em> / <em>Woman Worldwide</em>).</li>
+        <li><strong>Roland TR-606 &amp; Vermona DRM1 :</strong> Charlestons métalliques incisifs et percussions analogiques brutes.</li>
+      </ul>
+    </div>
+
+    <!-- Carte 2 : Ableton Live Core Library -->
+    <div class="gear-card">
+      <h4>2. Directement dans Ableton Live <span class="gear-badge">Core Library</span></h4>
+      <ul class="gear-list">
+        <li><strong>707 Core Kit &amp; 808 Core Kit :</strong> Dans <em>Drums &rarr; Drum Hits</em> ou <em>Drum Racks</em> (tapez <code>707</code> ou <code>808</code> dans le navigateur Ableton).</li>
+        <li><strong>Pack « Drum Machines » (gratuit Suite/Standard) :</strong> Contient les dossiers <code>LM-1</code> / <code>Linn</code>, <code>DMX</code>, <code>TR-707</code> et <code>TR-808</code> enregistrés sur bande/console.</li>
+        <li><strong>Session Drums / Acoustic Kits (Core) :</strong> Cherche <code>Snare Vintage</code>, <code>Kick Tight</code> ou <code>Rimshot</code> dans la barre de recherche Ableton, puis raccourcis le <em>Decay</em> dans Simpler.</li>
+        <li><strong>Vinyl / Funk Breaks (Core) :</strong> Découpe juste l'attaque (les 40 premières ms) d'une caisse claire issue d'un break acoustique.</li>
+      </ul>
+    </div>
+
+    <!-- Carte 3 : Addictive Drums 2 -->
+    <div class="gear-card">
+      <h4>3. Addictive Drums 2 (XLN Audio) <span class="gear-badge">VST Acoustique</span></h4>
+      <ul class="gear-list">
+        <li><strong>ADpak « Vintage Dry » :</strong> Le meilleur choix pour le son 70s sec et étouffé (peaux matées, zéro résonance parasite, idéal pour le corps à 200 Hz).</li>
+        <li><strong>ADpak « Funk » :</strong> Caisses claires très nerveuses et rimshots incisifs pour le claquement façon disco/funk (The Brothers Johnson).</li>
+        <li><strong>ADpak « Retroplex » :</strong> Gros son rock/disco vintage années 70 (Ludwig Vistalite) avec beaucoup de coffre sur les toms et la snare.</li>
+        <li><strong>Réglage interne AD2 :</strong> Coupe les micros <em>Room</em> et baisse le <em>Overhead</em> pour garder une prise sèche avant d'envoyer dans ta propre Gated Reverb Ableton.</li>
+      </ul>
+    </div>
+
+    <!-- Carte 4 : GetGood Drums (GGD) -->
+    <div class="gear-card">
+      <h4>4. GetGood Drums (GGD) <span class="gear-badge">VST Acoustique</span></h4>
+      <ul class="gear-list">
+        <li><strong>One Kit Wonder: Classic Rock / Brutal / 70s :</strong> Utilise les kits d'orientation rock vintage/classic plutôt que les kits métal modernes trop propres.</li>
+        <li><strong>Benny Greb Signature Pack :</strong> Très efficace pour des caisses claires sèches, boisées et articulées avec des <em>ghost notes</em> précises.</li>
+        <li><strong>Réglage interne GGD :</strong> Désactive le compresseur <em>Smash</em> et les reverbs internes de GGD, et routage <em>Multi-Out</em> vers Ableton pour traiter Kick et Snare séparément.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Recette pratique de combinaison -->
+  <div class="gear-recipe">
+    <strong>⚡ Recette hybride prête à l'emploi (Ableton + AD2 / GGD) :</strong><br>
+    &bull; <strong>Kick :</strong> <em>808 Core Kit</em> (coupé &gt; 130 Hz) + attaque d'un kick sec <em>AD2 Vintage Dry</em> (coupé &lt; 100 Hz).<br>
+    &bull; <strong>Snare :</strong> Caisse claire <em>AD2 Vintage Dry / Funk</em> (à 0 ms) + Clap <em>LinnDrum / TR-707</em> avancé à <strong>-18 ms</strong> + Rimshot <em>DMX / AD2 Funk</em> retardé à <strong>+8 ms</strong>.<br>
+    &bull; <strong>Hi-Hats :</strong> <em>TR-707</em> ou <em>TR-606</em> passé dans un filtre passe-haut à 400 Hz + légère saturation.
+  </div>
+</section>
+
+<!-- Piège classique & Règle d'or VST (AD2 & GGD) -->
+  <div class="vst-trap-box">
+    <h4>⚠️ Le piège classique avec Addictive Drums 2 &amp; GGD (À faire avant de mixer)</h4>
+    <p style="margin:0; color:#cbd5e1;">
+      D'origine, <strong>AD2</strong> et <strong>GGD</strong> sont mixés pour sonner « naturels et larges » avec beaucoup de micros d'ambiance. Si tu les laisses tels quels, ils vont noyer l'impact sec des boîtes à rythmes (LinnDrum / 707) dans ton Drum Bus.
+    </p>
+    <ol class="vst-trap-steps">
+      <li><strong>Mode « Close Mic » obligatoire :</strong> Mute ou baisse fortement les faders <strong>Room</strong> (et réduis les <strong>Overheads</strong> de -6 à -10 dB) directement dans la table de mixage interne d'AD2 / GGD pour obtenir une prise ultra-sèche.</li>
+      <li><strong>Zéro effet interne dans le VST :</strong> Désactive toutes les <em>Reverbs</em>, <em>Delays</em>, <em>Tape/Saturation</em> et compresseurs type <em>Smash</em> intégrés au plugin.</li>
+      <li><strong>Unification dans Ableton :</strong> Envoie ce signal brut dans <strong>ta</strong> chaîne Ableton (Slapback Delay + Gated Reverb + Drum Bus Glue/Saturator) pour que la batterie acoustique et les samples électroniques fusionnent dans exactement le même espace.</li>
+    </ol>
+  </div>
   </main>
 
   <footer class="border-t border-gray-200 dark:border-studio-border py-6 text-center text-xs text-gray-500 dark:text-gray-400">
