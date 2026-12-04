@@ -144,6 +144,18 @@ header {
     pointer-events: none;
 }
 
+.logo-img-conv {
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+}
+
+.logo-img-app {
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+}
+
 .brand {
     font-size: 1.3rem;
     color: #fff;
