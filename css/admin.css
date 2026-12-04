@@ -1635,3 +1635,25 @@ body.light-mode .tool-btn-gear-mao:hover {
 .btn-card-tool-mao {
     display: flex;
 }
+
+.tool-card-top {
+  display: flex;
+  justify-content: space-between; /* Pousse la catégorie à gauche et l'image à droite */
+  align-items: center;            /* Aligne les deux éléments verticalement sur la même ligne */
+  margin-bottom: 12px;            /* Espace avant le titre <h4> */
+}
+
+/* Optionnel : ajuste la taille de l'image si elle est trop grande pour la ligne */
+.tool-card-top .logo-img-freqmap {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.dashed-tool-footer {
+    border-top: 1px dashed rgba(223, 22, 43, 0.15);
+    padding-top: 15px;
+    margin-top: 15px;
+    text-align: left;
+}
