@@ -66,7 +66,20 @@
     .nexus-search-dot{display:block;width:6px;height:6px;margin:6px auto 0;border-radius:999px;background:#ffb800;box-shadow:0 0 7px rgba(255,184,0,.8)}
     .CodeMirror, .CodeMirror *{-webkit-tap-highlight-color:transparent}
     .CodeMirror textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
-    @media (max-width:640px){.CodeMirror{font-size:13px;line-height:1.55}.CodeMirror-scroll{min-height:280px}.nexus-search-gutter{width:10px}}
+    @media (max-width:640px){
+  .CodeMirror{font-size:13px;line-height:1.55;white-space:pre}
+  .CodeMirror-scroll{min-height:280px}
+  .CodeMirror-lines{min-width:max-content}
+  .CodeMirror-line,.CodeMirror-line-like{white-space:pre!important}
+  .nexus-search-gutter{width:10px}
+  #workspaceContainer .code-editor-shell{overflow:hidden;border-radius:.75rem}
+  #workspaceContainer textarea.w-full.h-\[500px\],#workspaceContainer textarea.w-full.h-\[360px\]{overflow:auto!important;white-space:pre!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  /* Même défilement horizontal type ChatGPT pour l'éditeur et l'aperçu formaté — mobile uniquement */
+  #workspaceContainer .code-editor-shell{overflow:hidden!important}
+  #workspaceContainer .CodeMirror-scroll{overflow-y:auto!important}
+  #workspaceContainer textarea#codeOutputA,#workspaceContainer textarea#codeOutputB{overflow-y:auto!important}
+  .source-preview-panel pre{white-space:pre!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:none!important;overflow-wrap:normal!important;word-break:normal!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+}
     .CodeMirror-hints{z-index:20000!important;font-family:'JetBrains Mono',monospace;font-size:12px}
     body.code-editor-fullscreen-active{overflow:hidden!important}
     #smartToolbar.code-toolbar-fullscreen{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100vw!important;max-width:none!important;z-index:10001!important;margin:0!important;border-radius:0!important;box-sizing:border-box!important;box-shadow:0 8px 28px rgba(0,0,0,.22)}
@@ -108,6 +121,45 @@
   #codeSearchMobileToggle{display:none!important}
   #codeSearchSection{display:flex!important}
 }
+
+/* ---- Mode tablette : même ergonomie que le mobile jusqu'à 1024px ---- */
+@media (min-width:641px) and (max-width:1024px){
+  header{position:sticky!important;overflow:visible!important}
+  header>.max-w-\[1600px\]{position:relative}
+  #mobileHeaderToolsBtn{display:flex!important}
+  #headerSubtitle{display:none!important}
+  #mobileHeaderSubtitle{display:block!important}
+  #headerToolsMenu{display:none;position:fixed;left:12px;right:12px;top:calc(var(--nx-hd,64px) + 8px);z-index:10050;width:auto;max-width:none;max-height:calc(100vh - var(--nx-hd,64px) - 22px);overflow:auto;padding:.85rem;border-radius:20px;background:rgba(21,25,43,.98);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(148,163,184,.28);box-shadow:0 20px 50px rgba(0,0,0,.38);box-sizing:border-box}
+  #headerToolsMenu.mobile-open{display:flex;flex-direction:column;align-items:stretch;gap:.65rem}
+  #headerToolsMenu>button{width:100%;min-height:48px;justify-content:center}
+  #headerToolsMenu #demoHeaderBtn{width:100%}
+  #headerToolsMenu>#smartToolbar{order:20;width:100%;min-width:0;margin-top:.15rem;box-sizing:border-box}
+  #headerToolsMenu>#smartToolbar #smartToolbarContent{width:100%;min-width:0}
+  #headerToolsMenu>#smartToolbar .flex{min-width:0}
+  #headerToolsMenu>#smartToolbar label,#headerToolsMenu>#smartToolbar button,#headerToolsMenu>#smartToolbar select,#headerToolsMenu>#smartToolbar input{max-width:100%;box-sizing:border-box}
+  #sourcesGridContainer{grid-template-columns:1fr!important}
+  #sourcesGridContainer[data-source-panel-filter="A"] #dropZoneB,#sourcesGridContainer[data-source-panel-filter="B"] #dropZoneA{display:none!important}
+  #sourcesGridContainer .source-preview-panel{min-height:180px!important;max-height:320px!important}
+  #smartToolbar{position:static!important;top:auto!important;z-index:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:.5rem!important}
+  #smartToolbarMobileToggle{display:flex;width:100%;align-items:center;justify-content:space-between;padding:.75rem .9rem;border-radius:14px;background:rgba(148,163,184,.1);border:1px solid rgba(148,163,184,.25);font-size:13px;font-weight:700}
+  #smartToolbarContent{display:none;margin-top:.6rem}
+  #smartToolbar.mobile-open #smartToolbarContent{display:block}
+  #smartToolbarContent>div{width:100%}
+  #codeSearchMobileToggle{display:flex!important}
+  #codeSearchSection{display:none!important;margin-top:.55rem}
+  #codeSearchSection.mobile-search-open{display:flex!important}
+  #codeSearchSection input{min-width:0!important;width:100%!important}
+  #codeSearchSection button{min-height:42px}
+  .nexus-project-dock{grid-template-columns:1fr}
+  .nexus-project-tree{max-height:280px}
+  .nexus-preview-frame{height:460px}
+  main{padding-left:.75rem!important;padding-right:.75rem!important}
+  #workspaceContainer .code-editor-shell{min-height:420px}
+  /* Tablette : la barre d'outils ne reste jamais sticky et se replie hors écran */
+  #smartToolbar{position:static!important;top:auto!important;z-index:auto!important;box-shadow:none!important}
+  #smartToolbarContent{display:none!important}
+  #smartToolbar.mobile-open #smartToolbarContent{display:block!important}
+}
     .nexus-project-dock{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:.75rem;align-items:stretch}
     .nexus-project-tree{max-height:430px;overflow:auto}
     .nexus-tree-item{display:flex;align-items:center;gap:.45rem;width:100%;text-align:left;padding:.45rem .55rem;border-radius:.65rem;font-size:11px;transition:background .15s,border-color .15s;color:inherit}
@@ -121,7 +173,77 @@
 #goToTopBtn{position:fixed;right:22px;bottom:22px;z-index:9000;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,visibility .2s;pointer-events:none}
     #goToTopBtn.is-visible{opacity:.72;visibility:visible;transform:translateY(0);pointer-events:auto}
     #goToTopBtn:hover{opacity:1}
-  </style>
+  
+/* Affichage du code sans défilement horizontal, activable depuis les SmartTools. */
+@media (max-width:1024px){
+  body.nexus-code-wrap-mode .CodeMirror-lines{min-width:0!important}
+  body.nexus-code-wrap-mode .CodeMirror pre.CodeMirror-line,
+  body.nexus-code-wrap-mode .CodeMirror pre.CodeMirror-line-like{white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  body.nexus-code-wrap-mode .CodeMirror-scroll{overflow-x:hidden!important}
+  body.nexus-code-wrap-mode #workspaceContainer textarea#codeOutputA,
+  body.nexus-code-wrap-mode #workspaceContainer textarea#codeOutputB{white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;overflow-x:hidden!important}
+  body.nexus-code-wrap-mode .source-preview-panel pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;overflow-x:hidden!important;max-width:100%!important}
+  body.nexus-code-wrap-mode .source-preview-panel{overflow-x:hidden!important}
+}
+@media (min-width:641px) and (max-width:1024px){#mobileCodeWrapToggle{display:inline-flex!important}}
+@media (max-width:640px){#mobileCodeWrapToggle{display:inline-flex!important}}
+    /* Mode Classique / ChatGPT disponible sur desktop */
+@media (min-width: 1025px) {
+  #mobileCodeWrapToggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: .65rem .8rem;
+    border-radius: 12px;
+    background: rgba(148, 163, 184, .1);
+    border: 1px solid rgba(148, 163, 184, .25);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .nexus-project-dock {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Mode ChatGPT : retour à la ligne dans les blocs de code */
+body.nexus-code-wrap-mode pre,
+body.nexus-code-wrap-mode code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* Mode Classique : conservation du défilement horizontal */
+body:not(.nexus-code-wrap-mode) pre,
+body:not(.nexus-code-wrap-mode) code {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+/* Aperçus formatés A et B : mode Classique */
+body:not(.nexus-code-wrap-mode) #workspaceContainer textarea#codeOutputA,
+body:not(.nexus-code-wrap-mode) #workspaceContainer textarea#codeOutputB {
+    white-space: pre !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+}
+
+/* Aperçus formatés A et B : mode ChatGPT */
+body.nexus-code-wrap-mode #workspaceContainer textarea#codeOutputA,
+body.nexus-code-wrap-mode #workspaceContainer textarea#codeOutputB {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+    
+</style>
   <script>
     tailwind.config = {
             darkMode: 'class',
@@ -229,6 +351,20 @@
         .animate-pulse-slow {
             animation: pulseGlow 3s infinite;
         }
+footer .footer-credit {
+  display: block;
+  margin-top: 5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--mute);
+}
+    
+footer {
+  text-align: center;
+  padding: 22px 16px calc(30px + env(safe-area-inset-bottom));
+  font-size: 12px;
+  color: #94a3b8;
+}
   </style>
 <style id="nexus-ux">
 /* ---- Cases à cocher (dégradé bleu→violet, coche blanche animée) ---- */
@@ -270,6 +406,9 @@ header.is-scrolled{box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
 option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8f0}
 
 </style>
+
+
+
 </head>
 <body class="cyber-grid-bg min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-md"></div>
@@ -288,6 +427,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
       <div class="flex flex-wrap items-center gap-2 relative">
         <button onclick="toggleMobileHeaderTools()" id="mobileHeaderToolsBtn" title="Outils" aria-expanded="false" class="hidden max-[640px]:flex px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] border border-purple-500/40 text-slate-700 dark:text-slate-200 items-center gap-2 shadow-sm">☰ <span>Outils</span></button>
         <div id="headerToolsMenu" class="flex flex-wrap items-center gap-2">
+        <div id="tabletSmartToolbarSlot" class="hidden"></div>
         <button onclick="toggleSplitLayout();closeMobileHeaderTools()" id="layoutToggleBtn" title="Basculer l'affichage des fenêtres Source A et Source B" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] border border-cyan-500/40 dark:border-[#00f3ff]/40 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-2">
           <span id="layoutToggleLed" class="w-2.5 h-2.5 rounded-full bg-cyan-500 dark:bg-[#00f3ff] shadow-[0_0_8px_#00f3ff]"></span>
           <span id="layoutToggleLabel">Empilé (A ↓ B)</span>
@@ -415,9 +555,6 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
     </section>
   </main>
   <!-- Dynamiquement rempli -->
-</div>
-</section>
-</main>
 <button id="goToTopBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Retour en haut" title="Retour en haut" class="w-10 h-10 rounded-full border border-slate-300/80 dark:border-[#00f3ff]/30 bg-white/90 dark:bg-[#15192b]/90 text-slate-600 dark:text-[#00f3ff] shadow-lg backdrop-blur-sm flex items-center justify-center text-lg">
   ↑
 </button>
@@ -444,6 +581,8 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
     </div>
   </div>
 </div>
+  
+<footer>Nexus Code · vos fichiers ne sont jamais envoyés à un serveur · bibliothèques chargées depuis un CDN<span class="footer-credit">@BoodmanDiouf · Version 0.0.2</span></footer>
 
 <script>
 /**
@@ -457,7 +596,7 @@ const state = {
     sourceA: { name: '', rawText: '', bookmarks: [], files: {} },
     sourceB: { name: '', rawText: '', bookmarks: [], files: {} },
     codeMerge: {
-        language: 'auto', style: 'standard', indentSize: 2, useTabs: false,
+        language: 'auto', style: 'standard', indentSize: 2, useTabs: false, mobileCodeWrap: (localStorage.getItem('nexus_code_wrap_mode') || (window.matchMedia('(min-width: 1025px)').matches ? 'classic' : 'chatgpt')) === 'chatgpt',
         outputA: '', outputB: '', outputFileName: 'code_formate.txt',
         editorA: null, editorB: null, pipelineOpen: false,
         showFormattedPreview: true, editorFullscreen: false,
@@ -674,40 +813,143 @@ ${escapeHtml(message)}
             }
         });
         function setupDragAndDrop() {
+            const hasFilePayload = event => {
+                const types = Array.from(event.dataTransfer?.types || []);
+                return types.includes('Files');
+            };
+
+            // Empêche le navigateur d'ouvrir le fichier si le dépôt a lieu
+            // juste à côté d'une zone de dépôt.
+            document.addEventListener('dragover', event => {
+                if (hasFilePayload(event)) event.preventDefault();
+            }, true);
+            document.addEventListener('drop', event => {
+                if (hasFilePayload(event)) event.preventDefault();
+            }, true);
+
             ['A', 'B'].forEach(side => {
                 const zone = document.getElementById(`dropZone${side}`);
-                zone.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    zone.classList.add(side === 'A' ? 'neon-border-cyan' : 'neon-border-magenta');
+                if (!zone || zone.dataset.dragDropReady === '1') return;
+                zone.dataset.dragDropReady = '1';
+
+                const activeClass = side === 'A' ? 'neon-border-cyan' : 'neon-border-magenta';
+                const clearHighlight = () => zone.classList.remove('neon-border-cyan', 'neon-border-magenta');
+
+                zone.addEventListener('dragenter', event => {
+                    if (!hasFilePayload(event)) return;
+                    event.preventDefault();
+                    zone.classList.add(activeClass);
                 });
-                zone.addEventListener('dragleave', () => {
-                    zone.classList.remove('neon-border-cyan', 'neon-border-magenta');
+
+                zone.addEventListener('dragover', event => {
+                    if (!hasFilePayload(event)) return;
+                    event.preventDefault();
+                    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+                    zone.classList.add(activeClass);
                 });
-                zone.addEventListener('drop', async (e) => {
-                    e.preventDefault();
-                    zone.classList.remove('neon-border-cyan', 'neon-border-magenta');
-                    const items = e.dataTransfer.items;
-                    if (items && items.length > 0) {
-                        const entry = items[0].webkitGetAsEntry ? items[0].webkitGetAsEntry() : null;
-                        if (entry && entry.isDirectory) {
-                            await processDroppedDirectory(entry, side);
-                            return;
-                        }
+
+                zone.addEventListener('dragleave', event => {
+                    if (!zone.contains(event.relatedTarget)) clearHighlight();
+                });
+
+                zone.addEventListener('drop', async event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearHighlight();
+
+                    const transfer = event.dataTransfer;
+                    if (!transfer) {
+                        showToast('Le navigateur n’a transmis aucun fichier.', 'warn');
+                        return;
                     }
-                    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                        const file = e.dataTransfer.files[0];
-                        if (file.name.toLowerCase().endsWith('.zip') && typeof JSZip !== 'undefined') {
-                            await processZipFileAsFolder(file, side);
+
+                    try {
+                        const items = Array.from(transfer.items || []);
+                        const directories = [];
+                        const ordinaryFiles = [];
+
+                        // Lire les entrées pendant l'événement drop : certains navigateurs
+                        // rendent les DataTransferItems inaccessibles après celui-ci.
+                        for (const item of items) {
+                            if (item.kind !== 'file') continue;
+                            const entry = item.webkitGetAsEntry?.();
+                            if (entry?.isDirectory) directories.push(entry);
+                            else {
+                                const file = item.getAsFile?.();
+                                if (file) ordinaryFiles.push(file);
+                            }
+                        }
+
+                        if (directories.length) {
+                            // Le cas habituel : un dossier déposé dans la zone.
+                            // Pour plusieurs dossiers, les importer l'un après l'autre
+                            // dans la même source avec des chemins distincts.
+                            if (directories.length === 1) {
+                                await processDroppedDirectory(directories[0], side);
+                            } else {
+                                const mergedMap = {};
+                                for (const directory of directories) {
+                                    const tempMap = await readDroppedDirectoryFiles(directory);
+                                    for (const [path, entry] of Object.entries(tempMap)) {
+                                        const mergedPath = `${directory.name}/${path}`;
+                                        mergedMap[mergedPath] = { ...entry, path: mergedPath };
+                                    }
+                                }
+                                await finalizeFolderIngestion('Dossiers déposés', mergedMap, side);
+                            }
                             return;
                         }
-                        if (e.dataTransfer.files.length > 1) {
-                            await processFileListAsFolder(e.dataTransfer.files, side);
-                        } else {
-                            await loadSingleFileObj(file, side);
+
+                        const files = ordinaryFiles.length
+                            ? ordinaryFiles
+                            : Array.from(transfer.files || []);
+
+                        if (!files.length) {
+                            showToast('Aucun fichier ou dossier détecté. Réessaie en déposant directement sur Source A ou B.', 'warn');
+                            return;
                         }
+
+                        if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
+                            await processZipFileAsFolder(files[0], side);
+                        } else if (files.length > 1) {
+                            await processFileListAsFolder(files, side);
+                        } else {
+                            await loadSingleFileObj(files[0], side);
+                        }
+                    } catch (error) {
+                        console.error('Erreur glisser-déposer Nexus Code :', error);
+                        showToast('Impossible de lire les éléments déposés. Consulte la console pour le détail.', 'error');
                     }
                 });
             });
+        }
+
+        async function readDroppedDirectoryFiles(dirEntry) {
+            const fileMap = {};
+
+            async function walk(directoryEntry, relativeDirectory = '') {
+                const reader = directoryEntry.createReader();
+                let batch = [];
+                do {
+                    batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+                    for (const child of batch) {
+                        if (child.isFile) {
+                            const file = await new Promise((resolve, reject) => child.file(resolve, reject));
+                            const relativePath = relativeDirectory ? `${relativeDirectory}/${file.name}` : file.name;
+                            fileMap[relativePath] = {
+                                name: file.name, path: relativePath, size: file.size,
+                                lastModified: file.lastModified, fileObj: file, textContent: null
+                            };
+                        } else if (child.isDirectory) {
+                            const childPath = relativeDirectory ? `${relativeDirectory}/${child.name}` : child.name;
+                            await walk(child, childPath);
+                        }
+                    }
+                } while (batch.length > 0);
+            }
+
+            await walk(dirEntry);
+            return fileMap;
         }
 
         async function processZipFileAsFolder(zipFile, side) {
@@ -763,31 +1005,46 @@ ${escapeHtml(message)}
 
         async function processDroppedDirectory(dirEntry, side) {
             const fileMap = {};
-            async function readEntries(entry, pathPrefix) {
-                if (entry.isFile) {
-                    const file = await new Promise(res => entry.file(res));
-                    const relPath = pathPrefix ? `${pathPrefix}/${file.name}` : file.name;
-                    fileMap[relPath] = {
-                        name: file.name,
-                        path: relPath,
-                        size: file.size,
-                        lastModified: file.lastModified,
-                        fileObj: file,
-                        textContent: null
-                    };
-                } else if (entry.isDirectory) {
-                    const reader = entry.createReader();
-                    let batch = [];
-                    do {
-                        batch = await new Promise(res => reader.readEntries(res));
-                        for (const child of batch) {
-                            const nextPrefix = pathPrefix ? `${pathPrefix}/${entry.name}` : entry.name;
-                            await readEntries(child, nextPrefix);
+
+            // Parcours récursif : les chemins sont relatifs au dossier racine,
+            // exactement comme avec le sélecteur « Dossier ».
+            async function walkDirectory(directoryEntry, relativeDirectory = '') {
+                const reader = directoryEntry.createReader();
+                let batch = [];
+
+                do {
+                    batch = await new Promise((resolve, reject) => {
+                        reader.readEntries(resolve, reject);
+                    });
+
+                    for (const child of batch) {
+                        if (child.isFile) {
+                            const file = await new Promise((resolve, reject) => {
+                                child.file(resolve, reject);
+                            });
+                            const relativePath = relativeDirectory
+                                ? `${relativeDirectory}/${file.name}`
+                                : file.name;
+
+                            fileMap[relativePath] = {
+                                name: file.name,
+                                path: relativePath,
+                                size: file.size,
+                                lastModified: file.lastModified,
+                                fileObj: file,
+                                textContent: null
+                            };
+                        } else if (child.isDirectory) {
+                            const childPath = relativeDirectory
+                                ? `${relativeDirectory}/${child.name}`
+                                : child.name;
+                            await walkDirectory(child, childPath);
                         }
-                    } while (batch.length > 0);
-                }
+                    }
+                } while (batch.length > 0);
             }
-            await readEntries(dirEntry, '');
+
+            await walkDirectory(dirEntry);
             await finalizeFolderIngestion(dirEntry.name, fileMap, side);
         }
 
@@ -1145,7 +1402,7 @@ function recomputeAndRender() {
             if(style==='compact')r=r.split('\n').map(x=>x.trimEnd()).filter((x,i,a)=>x.trim()||(a[i-1]&&a[i-1].trim())).join('\n');
             return r.trim();
         }
-function formatHtmlCode(text, o = {}) {
+        function formatHtmlCode(text, o = {}) {
             const raw = String(text || '').replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
             const size = indentSizeOf(o, 2), tabs = !!o.useTabs;
             const mini = (o.style === 'oneLine' || o.style === 'minified');
@@ -1265,7 +1522,7 @@ function formatHtmlCode(text, o = {}) {
         function buildCmOptions(side){
             const useTabs=!!state.codeMerge.useTabs&&Number(state.codeMerge.indentSize)!==0;
             const hasFold=!!(typeof CodeMirror!=='undefined'&&CodeMirror.fold&&CodeMirror.fold.combine&&CodeMirror.fold.xml&&CodeMirror.fold.brace);
-            const opts={mode:codeMirrorMode(getSideLanguage(side)),lineNumbers:true,lineWrapping:false,...cmIndentOpts(),
+            const opts={mode:codeMirrorMode(getSideLanguage(side)),lineNumbers:true,lineWrapping:shouldWrapCodeOnDevice(),...cmIndentOpts(),
                 matchBrackets:true,autoCloseBrackets:true,autoCloseTags:true,matchTags:{bothTags:true},styleActiveLine:true,theme:'material-darker',
                 extraKeys:{
                     'Ctrl-Space':'autocomplete','Cmd-Space':'autocomplete',
@@ -1624,6 +1881,7 @@ function formatHtmlCode(text, o = {}) {
                         <button id="smartToolbarMobileToggle" type="button" onclick="toggleSmartToolbar()" aria-expanded="false"><span>⚙️ Outils de code</span><span id="smartToolbarMobileChevron">⌄</span></button>
                         <div id="smartToolbarContent">
                         <div class="flex flex-wrap items-center gap-2 w-full">
+                          <button id="mobileCodeWrapToggle" type="button" onclick="toggleMobileCodeWrap()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 border border-cyan-500/30" aria-pressed="true">Mode : aperçu ChatGPT</button>
                           <label class="text-xs font-semibold">
                           Afficher
                           <select onchange="setSourceFilter(this.value)" class="ml-1 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-[#0e111d] border border-slate-300 dark:border-[#232946]" aria-label="Filtrer les sources affichées">
@@ -1740,7 +1998,7 @@ Exporter A
 </button>
 </div>
 `:''}`;
-            renderGlobalHistoryControls();
+                    renderGlobalHistoryControls();
             const a=getCodeInput('A'),b=getCodeInput('B'),outA=state.codeMerge.outputA||a,outB=state.codeMerge.outputB||b;
             if(!a&&!b){document.getElementById('workspaceContainer').innerHTML=`
 <div class="py-14 text-center text-slate-400">
@@ -1829,7 +2087,7 @@ ${escapeHtml(b)}</textarea>
   ${state.codeMerge.showFormattedPreview?`
   <div class="flex flex-col gap-2 min-w-0">
     ${prevHeader('B','Aperçu B formaté')}
-    <textarea id="codeOutputB" oninput="state.codeMerge.outputB=this.value" class="w-full h-[360px] p-3.5 rounded-xl font-mono text-xs leading-relaxed bg-slate-900 text-emerald-300 border border-slate-700">
+    <textarea id="codeOutputB" oninput="state.codeMerge.outputB=this.value" class="w-full h-[500px] p-3.5 rounded-xl font-mono text-xs leading-relaxed bg-slate-900 text-emerald-300 border border-slate-700">
 ${escapeHtml(outB)}</textarea>
   </div>`:''}
 </div>`:''}
@@ -1848,6 +2106,7 @@ ${state.codeMerge.previewOpen?`
   <iframe id="integratedPreviewFrame" class="nexus-preview-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Aperçu intégré du code"></iframe>
 </div>`:''}`;
             initCodeEditors();
+            updateMobileCodeWrapMode();
             if(state.codeMerge.previewOpen)setTimeout(refreshIntegratedPreview,60);
             applyCodeEditorFullscreen();
         }
@@ -1871,6 +2130,54 @@ function loadDemoData() {
     showToast('Démo Code chargée !', 'success');
 }
 
+function shouldWrapCodeOnDevice(){
+     return !!state.codeMerge.mobileCodeWrap;
+}
+function updateMobileCodeWrapMode() {
+  const btn = document.getElementById('mobileCodeWrapToggle');
+
+  const active = !!state.codeMerge.mobileCodeWrap;
+
+  // Active ou désactive le mode ChatGPT sur tous les blocs
+  document.body.classList.toggle('nexus-code-wrap-mode', active);
+
+  if (btn) {
+    // Le bouton est maintenant disponible sur desktop également
+    btn.classList.remove('hidden');
+
+    btn.textContent = active
+      ? 'Mode : aperçu ChatGPT'
+      : 'Mode : classique';
+
+    btn.setAttribute('aria-pressed', String(active));
+
+    btn.setAttribute(
+      'title',
+      active
+        ? 'Désactiver le retour à la ligne'
+        : 'Activer le retour à la ligne façon ChatGPT'
+    );
+  }
+}
+function toggleMobileCodeWrap(){
+    state.codeMerge.mobileCodeWrap=!state.codeMerge.mobileCodeWrap;
+    localStorage.setItem('nexus_code_wrap_mode', state.codeMerge.mobileCodeWrap ? 'chatgpt' : 'classic');
+    updateMobileCodeWrapMode();
+    scheduleWorkspaceAutosave();
+}
+window.addEventListener('resize',()=>{updateMobileCodeWrapMode();});
+
+function relocateTabletSmartToolbar(){
+    // SmartTools reste toujours dans la zone de travail, jamais dans le menu burger.
+    const toolbar=document.getElementById('smartToolbar');
+    const workspace=document.getElementById('workspaceContainer');
+    const section=workspace?.closest('section');
+    if(toolbar && section && toolbar.parentElement!==section){
+        section.insertBefore(toolbar,workspace);
+    }
+}
+window.addEventListener('DOMContentLoaded',()=>{relocateTabletSmartToolbar();updateMobileCodeWrapMode();});
+window.addEventListener('resize',relocateTabletSmartToolbar);
 function toggleMobileHeaderTools(){
     const menu=document.getElementById('headerToolsMenu'),btn=document.getElementById('mobileHeaderToolsBtn');
     if(!menu||!btn)return;
@@ -1885,9 +2192,6 @@ function toggleCodeSearchPanel(){
     const open=panel.classList.toggle('mobile-search-open');
     btn.setAttribute('aria-expanded',String(open));
     if(chev)chev.textContent=open?'⌃':'⌄';
-    if(open){
-        setTimeout(()=>document.getElementById('codeFindInput')?.focus({preventScroll:true}),80);
-    }
 }
 function closeMobileHeaderTools(){
     const menu=document.getElementById('headerToolsMenu'),btn=document.getElementById('mobileHeaderToolsBtn');
@@ -1920,7 +2224,32 @@ function updateGoToTopVisibility() {
 }
 window.addEventListener('scroll', updateGoToTopVisibility, { passive: true });
 window.addEventListener('DOMContentLoaded', () => {
+    relocateTabletSmartToolbar();
+    
     restoreWorkspaceAutosave();
+    // Préférence d'affichage indépendante de l'ancien autosave :
+    // Classique par défaut sur desktop, ChatGPT par défaut sur mobile/tablette.
+// Initialisation du mode d'affichage avec migration unique
+    const wrapDefaultVersion = localStorage.getItem('nexus_code_wrap_default_v2');
+
+    if (!wrapDefaultVersion) {
+        if (window.matchMedia('(min-width: 1025px)').matches) {
+            state.codeMerge.mobileCodeWrap = false;
+            localStorage.setItem('nexus_code_wrap_mode', 'classic');
+        } else if (!localStorage.getItem('nexus_code_wrap_mode')) {
+            state.codeMerge.mobileCodeWrap = true;
+            localStorage.setItem('nexus_code_wrap_mode', 'chatgpt');
+        }
+
+        localStorage.setItem('nexus_code_wrap_default_v2', '1');
+    } else {
+        const savedWrapMode = localStorage.getItem('nexus_code_wrap_mode');
+        state.codeMerge.mobileCodeWrap = savedWrapMode
+            ? savedWrapMode === 'chatgpt'
+            : !window.matchMedia('(min-width: 1025px)').matches;
+    }
+
+    updateMobileCodeWrapMode();
     if(state.layoutMode==='compact') state.layoutMode='stacked';
     if (!localStorage.getItem('nexus_source_panel_filter_initialized_v1')) {
         state.sourcePanelFilter = 'A';
@@ -1952,5 +2281,158 @@ window.addEventListener('DOMContentLoaded', () => {
 }catch(err){console.warn('Toolbar UX:',err);}})();
 
 </script>
+<style id="nexus-smarttools-sticky-navbar-fix">
+/* La barre principale défile avec la page sur mobile et tablette. */
+@media (max-width:1024px){
+  body > header,
+  header{
+    position:relative!important;
+    top:auto!important;
+  }
+  /* SmartTools reste accessible en haut pendant le défilement. */
+  #smartToolbar{
+    position:sticky!important;
+    top:0!important;
+    z-index:80!important;
+    align-self:stretch;
+    margin-top:.15rem!important;
+    backdrop-filter:blur(14px)!important;
+    -webkit-backdrop-filter:blur(14px)!important;
+    box-shadow:0 8px 24px -18px rgba(0,0,0,.65);
+  }
+}
+/* Sur tablette, les commandes SmartTools restent dans leur propre menu,
+   à côté de la zone de travail, et ne sont jamais rangées dans le burger. */
+@media (min-width:641px) and (max-width:1024px){
+  #smartToolbarMobileToggle {
+    display: flex !important;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: .65rem .8rem;
+    border-radius: 12px;
+    background: rgba(148, 163, 184, .1);
+    border: 1px solid rgba(148, 163, 184, .25);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  #smartToolbarContent {
+    display: none;
+    margin-top: .5rem;
+  }
+
+  #smartToolbar.mobile-open #smartToolbarContent {
+    display: block;
+  }
+  #smartToolbarContent{display:none!important}
+  #smartToolbar.mobile-open #smartToolbarContent{display:block!important}
+}
+  }
+/* Sur ordinateur, le menu SmartTools est également disponible. */
+@media (min-width:1025px){
+  #smartToolbar{
+    position:sticky!important;
+    top:var(--nx-hd,64px)!important;
+    z-index:80!important;
+  }
+  #smartToolbarMobileToggle{
+    display:flex!important;
+  }
+  #smartToolbarContent{display:none}
+  #smartToolbar.mobile-open #smartToolbarContent{display:block}
+}
+/* Le menu burger ne contient que les commandes de navigation générales. */
+#headerToolsMenu #smartToolbar,
+#headerToolsMenu #tabletSmartToolbarSlot{
+  display:none!important;
+}
+</style>
+
+<style id="nexus-fullscreen-cascade-fix">
+/* Priorité au plein écran : le sticky SmartTools ne doit pas prendre le dessus. */
+#smartToolbar.code-toolbar-fullscreen{
+  position:fixed!important; inset:0 0 auto 0!important;
+  width:100%!important; max-width:none!important; margin:0!important;
+  z-index:10001!important; box-sizing:border-box!important;
+}
+#workspaceContainer.code-workspace-fullscreen{
+  position:fixed!important;
+  top:var(--code-toolbar-height,80px)!important;
+  right:0!important; bottom:0!important; left:0!important;
+  width:100%!important; height:auto!important; min-height:0!important;
+  max-height:none!important; max-width:none!important; margin:0!important;
+  overflow-x:hidden!important; overflow-y:auto!important;
+  box-sizing:border-box!important; z-index:10000!important;
+}
+#workspaceContainer.code-workspace-fullscreen .code-editor-shell{
+  height:calc(100dvh - var(--code-toolbar-height,80px) - 72px)!important;
+  min-height:240px!important; max-height:none!important;
+}
+#workspaceContainer.code-workspace-fullscreen .CodeMirror{
+  height:100%!important; min-height:0!important;
+}
+#workspaceContainer.code-workspace-fullscreen .CodeMirror-scroll{max-height:100%!important}
+body.code-editor-fullscreen-active{overflow:hidden!important;overscroll-behavior:none!important}
+@media(max-width:1024px){
+  #smartToolbar.code-toolbar-fullscreen{
+    position:fixed!important;top:0!important;left:0!important;right:0!important;
+    bottom:auto!important;max-height:38dvh!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  #workspaceContainer.code-workspace-fullscreen{
+    position:fixed!important;top:var(--code-toolbar-height,80px)!important;
+    bottom:0!important;height:auto!important;padding:8px!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+  }
+  #workspaceContainer.code-workspace-fullscreen .code-editor-shell{
+    height:calc(100dvh - var(--code-toolbar-height,80px) - 56px)!important;
+    min-height:220px!important;
+  }
+}
+@media(max-width:640px){
+  #smartToolbar.code-toolbar-fullscreen{max-height:34dvh!important}
+  #workspaceContainer.code-workspace-fullscreen{padding:6px!important}
+}
+</style>
+
+
+<style id="nexus-tablet-only-smarttools-compact">
+/* Tablettes tactiles uniquement : les ordinateurs gardent leur taille d'origine. */
+@media (min-width:641px) and (max-width:1024px) and (pointer:coarse){
+  #smartToolbar{
+    padding:5px 9px!important;
+    margin-top:2px!important;
+    margin-bottom:5px!important;
+    gap:5px!important;
+    border-radius:14px!important;
+  }
+  #smartToolbarMobileToggle{
+    min-height:34px!important;
+    height:34px!important;
+    padding:4px 10px!important;
+    font-size:14px!important;
+    line-height:1.15!important;
+  }
+  #smartToolbarContent{
+    padding:5px 0 2px!important;
+    margin-top:4px!important;
+    gap:5px!important;
+  }
+  #smartToolbarContent button,
+  #smartToolbarContent select,
+  #smartToolbarContent input{
+    min-height:32px!important;
+    height:auto!important;
+    padding:4px 8px!important;
+    font-size:13px!important;
+  }
+  #smartToolbarContent label{
+    margin:2px 4px!important;
+    font-size:13px!important;
+  }
+}
+</style>
+
 </body>
 </html>
