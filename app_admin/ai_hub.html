@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanctuary — AI Hub</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link id="dynamicFavicon" rel="icon" type="image/png" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #121620;
+      --surface-hover: #181e2c;
+      --editor-bg: #080a0f;
+      --text: #eef1f6;
+      --muted: #8c96ab;
+      --accent: #e5a93c;
+      --accent-soft: rgba(229, 169, 60, 0.14);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(229, 169, 60, 0.45);
+      --ok: #34d399;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(229, 169, 60, 0.09), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      padding: 2.2rem 1.25rem 4rem;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.6rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hover);
+      color: var(--accent);
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(229, 169, 60, 0.12);
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover,
+    .chip.active {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--accent-soft);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 0.9rem;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .count-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 2.4rem;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .icon-box svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .role {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.2rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .fav-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--accent);
+    }
+
+    .fav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--border-hover);
+    }
+
+    .card-name {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .card-foot {
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-height: 1em;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Bloc Prompts (secondaire, en bas) */
+    .prompt-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+
+    .prompt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .prompt-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .saved-prompts-bar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .saved-prompt-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.78rem;
+    }
+
+    .saved-prompt-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.78rem;
+      padding: 0.1rem 0.2rem;
+    }
+
+    .saved-prompt-btn:hover {
+      color: var(--accent);
+    }
+
+    .saved-prompt-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0 0.15rem;
+    }
+
+    .saved-prompt-del:hover {
+      color: var(--danger);
+    }
+
+    .save-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    input.prompt-title-input {
+      background: var(--editor-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.82rem;
+      width: 190px;
+      outline: none;
+    }
+
+    input.prompt-title-input:focus {
+      border-color: var(--border-hover);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 115px;
+      background: var(--editor-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--border-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.8rem;
+    }
+
+    button.btn {
+      background: var(--accent);
+      color: #0b0d12;
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button.btn:hover {
+      opacity: 0.92;
+    }
+
+    button.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.btn.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    button.btn.ghost:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .status {
+      margin-left: auto;
+      font-size: 0.82rem;
+      color: var(--ok);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <div class="eyebrow">Sanctuary · Workspace</div>
+            <h1>AI Hub</h1>
+          </div>
+        </div>
+        <p class="subtitle">Accédez rapidement à vos outils IA et gardez vos prompts sous la main.</p>
+      </div>
+      <div class="filter-bar" role="group" aria-label="Filtrer les outils">
+        <button class="chip active" data-filter="all">Tous</button>
+        <button class="chip" data-filter="favorites">Favoris</button>
+        <button class="chip" data-filter="recent">Récent</button>
+        <button class="chip" data-filter="code">Code</button>
+        <button class="chip" data-filter="search">Doc &amp; Recherche</button>
+      </div>
+    </header>
+
+    <!-- Bloc principal : Modèles & Outils -->
+    <div class="section-header">
+      <div class="section-title">Modèles &amp; Outils</div>
+      <div class="count-label" id="countLabel"></div>
+    </div>
+
+    <div class="grid" id="toolsGrid"></div>
+
+    <!-- Bloc secondaire : Préparation & Sauvegarde de prompts -->
+    <section class="prompt-panel">
+      <div class="prompt-top">
+        <span class="prompt-label">Prompts sauvegardés dans le navigateur</span>
+        <div class="save-row">
+          <input
+            type="text"
+            id="promptTitleInput"
+            class="prompt-title-input"
+            placeholder="Titre du prompt..."
+            maxlength="40"
+          />
+          <button class="btn ghost" id="savePromptBtn">Sauvegarder</button>
+        </div>
+      </div>
+
+      <div class="saved-prompts-bar" id="savedPromptsBar"></div>
+
+      <textarea id="prompt" placeholder="Collez un extrait de code, une erreur ou votre question..."></textarea>
+      <div class="toolbar">
+        <button class="btn" id="copyBtn">Copier</button>
+        <button class="btn ghost" data-tpl="debug">+ Debug</button>
+        <button class="btn ghost" data-tpl="refactor">+ Refactor</button>
+        <button class="btn ghost" data-tpl="explain">+ Expliquer</button>
+        <button class="btn ghost" id="clearBtn">Effacer</button>
+        <span class="status" id="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function applyRobotFavicon() {
+      const link = document.getElementById('dynamicFavicon');
+      if (!link) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#121620';
+      ctx.beginPath();
+      ctx.roundRect(4, 4, 56, 56, 14);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e5a93c';
+      ctx.font = '900 32px "Font Awesome 6 Free"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('\uf544', 32, 34);
+
+      link.href = canvas.toDataURL('image/png');
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(applyRobotFavicon);
+    } else {
+      window.addEventListener('load', applyRobotFavicon);
+    }
+
+    const TOOLS = [
+      {
+        id: 'claude',
+        name: 'Claude',
+        url: 'https://claude.ai/new',
+        cat: 'code',
+        role: 'Code & Archi',
+        color: '#d97757',
+        desc: 'Structuration, refactoring et revue de code détaillée.',
+        icon: '<path d="M12 2l1.7 6.3L20 6.6l-4.6 4.4L21 14l-6.5.3L16.2 21 12 16.2 7.8 21l1.7-6.7L3 14l5.6-3L4 6.6l6.3 1.7L12 2z"/>'
+      },
+      {
+        id: 'copilot',
+        name: 'GitHub Copilot',
+        url: 'https://github.com/copilot',
+        cat: 'code',
+        role: 'GitHub & Code',
+        color: '#a78bfa',
+        desc: 'Réponses rapides orientées code, dépôts et workflows GitHub.',
+        icon: '<path d="M12 3C7.6 3 4.5 5.4 3.5 8.8L2 10.5v4.5l1.6 1.2C4.8 19.3 8 21 12 21s7.2-1.7 8.4-4.8L22 15v-4.5l-1.5-1.7C19.5 5.4 16.4 3 12 3zm-3.5 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM12 17.5c-1.8 0-3.2-.6-4-1.5h8c-.8.9-2.2 1.5-4 1.5z"/>'
+      },
+      {
+        id: 'chatgpt',
+        name: 'ChatGPT',
+        url: 'https://chatgpt.com/',
+        cat: 'code',
+        role: 'Polyvalent',
+        color: '#10b981',
+        desc: 'Exploration rapide, scripts et résolution de problèmes variés.',
+        icon: '<path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1l8-4.6zm0 2.3L6 8.2v7.6l6 3.4 6-3.4V8.2l-6-3.4zm0 3.7a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>'
+      },
+      {
+        id: 'gemini',
+        name: 'Gemini',
+        url: 'https://gemini.google.com/app',
+        cat: 'code',
+        role: 'Grand contexte',
+        color: '#60a5fa',
+        desc: 'Analyse de longs extraits, logs ou documentations techniques.',
+        icon: '<path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/>'
+      },
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        url: 'https://chat.deepseek.com/',
+        cat: 'code',
+        role: 'Logique & Algo',
+        color: '#38bdf8',
+        desc: 'Raisonnement pas à pas, algorithmes et débogage pointu.',
+        icon: '<path d="M18.5 5.5c-1.4 0-2.5.9-2.8 2.2-1.8-.4-3.8 0-5.4 1.1-1.9 1.3-3.1 3.2-3.4 5.2H4.5c-.4 0-.7.4-.6.8.5 1.9 2.3 3.2 4.6 3.2h6.8c3.6 0 6.2-2.5 6.2-6 0-1.2-.3-2.3-.9-3.2.8-.6 1.2-1.5 1.2-2.5 0-.5-.4-.8-.9-.8h-2.4zm.5 4.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/>'
+      },
+      {
+        id: 'mistral',
+        name: 'Le Chat (Mistral)',
+        url: 'https://chat.mistral.ai/chat',
+        cat: 'code',
+        role: 'Rapide',
+        color: '#fb923c',
+        desc: 'Réponses vives et directes sur des questions ciblées.',
+        icon: '<path d="M4 5h4v4H4V5zm12 0h4v4h-4V5zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 15h4v4H4v-4zm12 0h4v4h-4v-4z"/>'
+      },
+      {
+        id: 'qwen',
+        name: 'Qwen Chat',
+        url: 'https://chat.qwen.ai/',
+        cat: 'code',
+        role: 'Code & Multi',
+        color: '#c084fc',
+        desc: 'Très performant sur la génération de code et l’analyse technique.',
+        icon: '<path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2zm0 2.4L5.6 8.2v7.6l6.4 3.8 6.4-3.8V8.2L12 4.4zm0 3.1l3.6 2.1v4.8L12 16.5l-3.6-2.1V9.6L12 7.5z"/>'
+      },
+      {
+        id: 'grok',
+        name: 'Grok',
+        url: 'https://grok.com/',
+        cat: 'code',
+        role: 'Temps réel',
+        color: '#f472b6',
+        desc: 'Idées directes, code et veille rapide sur l’actualité tech.',
+        icon: '<path d="M5.5 4.5l13 15h-3.1l-11.4-13.2L17.5 4.5h2.8l-11.2 9.4 9.9 5.6h-3.4l-8.4-4.8L15.5 4.5h-10z"/>'
+      },
+      {
+        id: 'huggingface',
+        name: 'HuggingChat',
+        url: 'https://huggingface.co/chat/',
+        cat: 'code',
+        role: 'Open-weight',
+        color: '#facc15',
+        desc: 'Tester différents modèles open-weight dans une interface web.',
+        icon: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-3.2 6.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm6.4 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM7.5 14.5h9a4.5 4.5 0 0 1-9 0z"/>'
+      },
+      {
+        id: 'perplexity',
+        name: 'Perplexity',
+        url: 'https://www.perplexity.ai/',
+        cat: 'search',
+        role: 'Sources',
+        color: '#e5a93c',
+        desc: 'Vérification de versions, specs et sources à jour.',
+        icon: '<path d="M12 2l4.5 5.5H19v5.2l2 2.3-2 2.2V22h-2.5L12 17.5 7.5 22H5v-4.8L3 15l2-2.3V7.5h2.5L12 2zm0 3.2L8.8 9h6.4L12 5.2zM7 11v4.2l4-3.6V11H7zm10 0h-4v.6l4 3.6V11zm-5 2.4l-3.2 2.9V18.8L12 16l3.2 2.8v-2.5L12 13.4z"/>'
+      },
+      {
+        id: 'phind',
+        name: 'Phind',
+        url: 'https://www.phind.com/',
+        cat: 'search',
+        role: 'Search Dev',
+        color: '#2dd4bf',
+        desc: 'Recherche technique avec liens vers docs et discussions.',
+        icon: '<path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>'
+      },
+      {
+        id: 'you',
+        name: 'You.com',
+        url: 'https://you.com/',
+        cat: 'search',
+        role: 'Recherche & IA',
+        color: '#34d399',
+        desc: 'Recherche assistée par IA combinant réponses synthétiques et liens.',
+        icon: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.8 6.5l-2.8 5.2v4.8h-2v-4.8L8.2 8.5h2.2l1.6 3.2 1.6-3.2h2.2z"/>'
+      }
+    ];
+
+    const TEMPLATES = {
+      debug:
+        'Explique la cause probable de cette erreur et propose une correction ciblée :\n\nErreur :\n\nCode :\n```\n\n```',
+      refactor:
+        'Améliore la clarté et la maintenabilité de ce code sans changer son comportement :\n\n```\n\n```',
+      explain:
+        'Explique ce code étape par étape simplement et signale les éventuels pièges :\n\n```\n\n```'
+    };
+
+    const STORAGE_KEYS = {
+      draft: 'sanctuary_ai_draft_v2',
+      savedPrompts: 'sanctuary_ai_saved_prompts_v2',
+      favorites: 'sanctuary_ai_favorites_v2',
+      recent: 'sanctuary_ai_recent_v2',
+      filter: 'sanctuary_ai_filter_v2'
+    };
+
+    const promptEl = document.getElementById('prompt');
+    const promptTitleInput = document.getElementById('promptTitleInput');
+    const savedPromptsBar = document.getElementById('savedPromptsBar');
+    const savePromptBtn = document.getElementById('savePromptBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+    const toolsGrid = document.getElementById('toolsGrid');
+    const countLabel = document.getElementById('countLabel');
+    const chips = document.querySelectorAll('.chip');
+
+    let currentFilter = localStorage.getItem(STORAGE_KEYS.filter) || 'all';
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || '["claude","deepseek"]');
+    let recent = JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
+    let savedPrompts = JSON.parse(localStorage.getItem(STORAGE_KEYS.savedPrompts) || 'null');
+
+    if (!Array.isArray(savedPrompts)) {
+      savedPrompts = [
+        {
+          id: 'tpl-debug',
+          title: 'Bug ciblé',
+          content: TEMPLATES.debug
+        },
+        {
+          id: 'tpl-refactor',
+          title: 'Refactor propre',
+          content: TEMPLATES.refactor
+        }
+      ];
+      localStorage.setItem(STORAGE_KEYS.savedPrompts, JSON.stringify(savedPrompts));
+    }
+
+    promptEl.value = localStorage.getItem(STORAGE_KEYS.draft) || '';
+    promptEl.addEventListener('input', () => {
+      localStorage.setItem(STORAGE_KEYS.draft, promptEl.value);
+    });
+
+    function notify(msg) {
+      statusEl.textContent = msg;
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => (statusEl.textContent = ''), 2200);
+    }
+
+    function persistPrompts() {
+      localStorage.setItem(STORAGE_KEYS.savedPrompts, JSON.stringify(savedPrompts));
+      renderSavedPrompts();
+    }
+
+    function renderSavedPrompts() {
+      savedPromptsBar.innerHTML = '';
+      if (savedPrompts.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.color = 'var(--muted)';
+        empty.style.fontSize = '0.78rem';
+        empty.textContent = 'Aucun prompt enregistré pour le moment.';
+        savedPromptsBar.appendChild(empty);
+        return;
+      }
+
+      savedPrompts.forEach((item) => {
+        const pill = document.createElement('div');
+        pill.className = 'saved-prompt-item';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'saved-prompt-btn';
+        loadBtn.textContent = item.title;
+        loadBtn.title = 'Charger ce prompt';
+        loadBtn.addEventListener('click', () => {
+          promptEl.value = item.content;
+          promptTitleInput.value = item.title;
+          localStorage.setItem(STORAGE_KEYS.draft, promptEl.value);
+          notify(`Chargé : ${item.title}`);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'saved-prompt-del';
+        delBtn.textContent = '×';
+        delBtn.title = 'Supprimer ce prompt';
+        delBtn.addEventListener('click', () => {
+          savedPrompts = savedPrompts.filter((p) => p.id !== item.id);
+          persistPrompts();
+          notify('Prompt supprimé');
+        });
+
+        pill.appendChild(loadBtn);
+        pill.appendChild(delBtn);
+        savedPromptsBar.appendChild(pill);
+      });
+    }
+
+    savePromptBtn.addEventListener('click', () => {
+      const content = promptEl.value.trim();
+      if (!content) {
+        notify('Écrivez un prompt avant de sauvegarder');
+        return;
+      }
+      const rawTitle = promptTitleInput.value.trim();
+      const title = rawTitle || `Prompt ${savedPrompts.length + 1}`;
+      const existingIndex = savedPrompts.findIndex(
+        (p) => p.title.toLowerCase() === title.toLowerCase()
+      );
+
+      if (existingIndex >= 0) {
+        savedPrompts[existingIndex].content = promptEl.value;
+        notify(`Mis à jour : ${title}`);
+      } else {
+        savedPrompts.unshift({
+          id: `p_${Date.now()}`,
+          title,
+          content: promptEl.value
+        });
+        notify(`Sauvegardé : ${title}`);
+      }
+      persistPrompts();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(promptEl.value);
+        notify('Copié dans le presse-papiers');
+      } catch {
+        promptEl.select();
+        document.execCommand('copy');
+        notify('Copié dans le presse-papiers');
+      }
+    });
+
+    document.querySelectorAll('[data-tpl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        promptEl.value = TEMPLATES[btn.dataset.tpl];
+        localStorage.setItem(STORAGE_KEYS.draft, promptEl.value);
+        promptEl.focus();
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      promptEl.value = '';
+      localStorage.removeItem(STORAGE_KEYS.draft);
+      notify('Zone effacée');
+    });
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter((x) => x !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(favorites));
+      renderTools();
+    }
+
+    function recordRecent(id) {
+      recent = [
+        { id, ts: Date.now() },
+        ...recent.filter((item) => item.id !== id)
+      ].slice(0, 12);
+      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(recent));
+    }
+
+    function formatRecentLabel(id) {
+      const entry = recent.find((r) => r.id === id);
+      if (!entry) return '';
+      const diffSec = Math.max(1, Math.floor((Date.now() - entry.ts) / 1000));
+      if (diffSec < 60) return 'Ouvert à l’instant';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `Ouvert il y a ${diffMin} min`;
+      const diffH = Math.floor(diffMin / 60);
+      if (diffH < 24) return `Ouvert il y a ${diffH} h`;
+      const diffD = Math.floor(diffH / 24);
+      return `Ouvert il y a ${diffD} j`;
+    }
+
+    function getFilteredTools() {
+      let list = [...TOOLS];
+
+      if (currentFilter === 'favorites') {
+        list = list.filter((t) => favorites.includes(t.id));
+      } else if (currentFilter === 'recent') {
+        const orderMap = new Map(recent.map((r, idx) => [r.id, idx]));
+        list = list
+          .filter((t) => orderMap.has(t.id))
+          .sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id));
+      } else if (currentFilter === 'code' || currentFilter === 'search') {
+        list = list.filter((t) => t.cat === currentFilter);
+      }
+
+      return list;
+    }
+
+    function renderTools() {
+      chips.forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.filter === currentFilter);
+      });
+
+      const list = getFilteredTools();
+      countLabel.textContent = `${list.length} outil${list.length > 1 ? 's' : ''}`;
+      toolsGrid.innerHTML = '';
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent =
+          currentFilter === 'favorites'
+            ? 'Aucun outil en favori pour l’instant. Cliquez sur ★ sur une carte.'
+            : currentFilter === 'recent'
+            ? 'Aucun outil ouvert récemment dans ce navigateur.'
+            : 'Aucun outil dans cette catégorie.';
+        toolsGrid.appendChild(empty);
+        return;
+      }
+
+      list.forEach((tool) => {
+        const isFav = favorites.includes(tool.id);
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = tool.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+
+        card.addEventListener('click', () => {
+          recordRecent(tool.id);
+          if (currentFilter === 'recent') {
+            setTimeout(renderTools, 80);
+          } else {
+            const foot = card.querySelector('.card-foot');
+            if (foot) foot.textContent = formatRecentLabel(tool.id);
+          }
+        });
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const iconBox = document.createElement('span');
+        iconBox.className = 'icon-box';
+        iconBox.style.color = tool.color;
+        iconBox.setAttribute('aria-hidden', 'true');
+        iconBox.innerHTML = `<svg viewBox="0 0 24 24">${tool.icon}</svg>`;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const role = document.createElement('span');
+        role.className = 'role';
+        role.textContent = tool.role;
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = `fav-btn ${isFav ? 'active' : ''}`;
+        favBtn.title = isFav ? 'Retirer des favoris' : 'Ajouter aux favoris';
+        favBtn.setAttribute('aria-label', favBtn.title);
+        favBtn.textContent = isFav ? '★' : '☆';
+        favBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavorite(tool.id);
+        });
+
+        actions.appendChild(role);
+        actions.appendChild(favBtn);
+        top.appendChild(iconBox);
+        top.appendChild(actions);
+
+        const name = document.createElement('div');
+        name.className = 'card-name';
+        name.textContent = tool.name;
+
+        const desc = document.createElement('div');
+        desc.className = 'card-desc';
+        desc.textContent = tool.desc;
+
+        const foot = document.createElement('div');
+        foot.className = 'card-foot';
+        foot.textContent = formatRecentLabel(tool.id);
+
+        card.appendChild(top);
+        card.appendChild(name);
+        card.appendChild(desc);
+        card.appendChild(foot);
+        toolsGrid.appendChild(card);
+      });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        currentFilter = chip.dataset.filter;
+        localStorage.setItem(STORAGE_KEYS.filter, currentFilter);
+        renderTools();
+      });
+    });
+
+    renderSavedPrompts();
+    renderTools();
+  </script>
+</body>
+</html>
