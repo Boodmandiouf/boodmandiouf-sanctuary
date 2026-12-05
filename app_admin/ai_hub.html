@@ -17,7 +17,15 @@
     href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pirata+One&family=UnifrakturCook:wght@700&display=swap"
     rel="stylesheet"
   />
-  <link id="dynamicFavicon" rel="icon" type="image/png" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABYklEQVR42mPk5tJjYGC4vU6GgYFBUsuAgYHh+bULVGHzaGxhYGBgYqAxYHy2w4uBgUE16AkDAwM/nxEDA8PHT+fQFEmK+mDV/Pz1FjQRZBO+3PChhw9YIOHFwPAEze3EuxoZIJsAiQ/a+wBiDzL48vUiAwODqkI1AwPD1pkf4OJGQUfwGATRxcOtjwgDLQO6pKL/j6rgaRY53HG5HVdKwwSQvEWvOEB2++07eQwMDLf2NhFMJ/h9Q6c4gOcDcgB+39A7HxjAQ59avpHUkhqoOHh3gEJDIb55fu0V3eMACoQcGBgY1AwZGBgYbp0/REYeHrh8oKoyCWtaOrfOhqQSCVIuDEQ+QAEYMQHxB/7yFbkuGej6ACUm3h1AS1GYwDtdAK3epm99gGwz1B8s4gwMDAx/XiLiw9kBQ7c4PMQx2xz0zgdP0FyhqkCaQZjtJTrlA0ZI6xrSjqRWuxrChrR3ae4DADhQ0SjhJn84AAAAAElFTkSuQmCC" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADMklEQVR42u3dsWtTQRzA8Rfp1BQVQSTSIYNPSodaMzsUHHXKP+HmP9DNP8HNfyJTHAWRztUupTSOhaAFUUk3B4cEXOz9Di55Tcjns/Z4aa9f3sH1uLbam3sV/M8tU8B1NjLHjQbb6QGd3f30gPHpF09Ykids7Qy9ObCsIA7EgTgQB+JAHIgDxEFKa/qHt3B3vO5fpAfcud1LD/j1+3jRP0zn/ssbn9Dx5XDRH1E+1ZOzYKKm++veHFhWEAfiQByIA3EgDsSBOFhfs9Pn4Xnlqgq2z8t3x9dk87tc+VSH59e9ORAH4kAciANxIA7EgTgQB+tutn2euZ9aYnJ1kh5Qdw/TA96/+1n4PfT6R8v/Kwknaqv9pPAjMv9a4s2BZQVxIA7EgTgQB+JAHIiD9TW30+fh2fGV2B1fhitoynfHQ06fY1lBHIgDcSAOxIE4EAeIg0Du6fPym1VGX1+nB5x/eHPj01G+O74MG/Ahp8+xrCAOxIE4EAfiQByIA8RBIP/0OVlWYgPe6XMsK4gDcSAOxIE4EAfiAHEQyL/7fD/95fBwOZka2IDv7D6MnuH0OZYVxIE4EAfiQByIA3EgDtZbg6fPf3w03c0IN+DHp9+9ObCsIA7EgTgQB+JAHIgDxEHK3E6fx+4dpL/++GnwgPPPnwq/hZW4mLwB7j7HsoI4EAfiQByIA3EgDhAHgbmdPq8fvU0PaOB2l+PBs/SAXv+o8CNW4z+DRv/n1d3nWFYQB+JAHIgDcSAOxAHiINDg6fPQ4o+nh/vroWXYgJ9cnaQH1N3D9ACnz7GsIA7EgTgQB+JAHIgDxEGg1d7cq6pqchacV97aGaYHhCeeQ3M4nh5dr15+/UsDXry6W/iE8WXwyxoNttMD6r7tcywriANxIA7EgTgQB+JAHKy3/NPngXDLNt5f33gQDPjzLRgQnl9/frD4GQ1+ivBoePlUh5w+x7KCOBAH4kAciANxIA4QB4H8u88vCj8p3PStu34dWRM1h49w9zmWFcSBOBAH4kAciANxgDhIm13eEgpvdwl3ZMMdek9o7AnTu1m8ObCsIA7EgTgQB+JAHIgDxMG1crfP8eaAf/4C0kHaNHIKlH4AAAAASUVORK5CYII=" />
+  <link id="appManifest" rel="manifest" />
+  <meta name="theme-color" content="#0b0a2e" />
+  <meta name="application-name" content="AI Hub" />
+  <meta name="apple-mobile-web-app-title" content="AI Hub" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
   <style>
     :root {
@@ -766,6 +774,73 @@
     .bg-toggle-btn:focus-visible{outline:2px solid #fff7c8;outline-offset:3px}
     .bg-toggle-btn[aria-pressed="true"]{color:#8a8ad0}
     .bg-toggle-btn[aria-pressed="true"]::after{content:'';position:absolute;width:32px;height:3px;background:#ff6a2a;box-shadow:0 2px 0 #000;transform:rotate(-38deg)}
+
+    /* ===== Cartes : icônes pixel-art, bouton Ouvrir, tailles de tuiles ===== */
+    .grid{grid-template-columns:repeat(auto-fill,minmax(var(--tile-min,245px),1fr))}
+    .grid[data-tile="1"]{--tile-min:104px;--ic:32px;gap:.9rem!important}
+    .grid[data-tile="2"]{--tile-min:150px;--ic:32px;gap:1.2rem!important}
+    .grid[data-tile="3"]{--tile-min:245px;--ic:32px}
+    .grid[data-tile="4"]{--tile-min:340px;--ic:48px}
+    .grid[data-tile="5"]{--tile-min:460px;--ic:64px}
+    .card{cursor:default}
+    .card:hover{transform:none!important}
+    .card-top{flex-wrap:wrap}
+    .role{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .icon-box{width:calc(var(--ic,32px) + 12px)!important;height:calc(var(--ic,32px) + 12px)!important;background:#0a0922!important;border:2px solid #000!important;border-radius:0!important;box-shadow:inset 2px 2px 0 var(--night-core),inset -2px -2px 0 #05061a}
+    .card:hover .icon-box{transform:none!important}
+    .icon-box svg{width:var(--ic,32px)!important;height:var(--ic,32px)!important;shape-rendering:crispEdges;image-rendering:pixelated}
+    .card-actions{display:flex;margin-top:.2rem}
+    .open-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:42px;padding:.5rem .7rem;font-family:var(--font-ui);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#1a0f00;background:var(--gold-8bit);border:2px solid #000;box-shadow:inset 2px 2px 0 var(--gold-bright),inset -2px -2px 0 #7a4a0f,0 3px 0 #000;cursor:pointer;transition:transform .08s steps(2)}
+    .open-btn:hover{background:var(--gold-bright)}
+    .open-btn:active{transform:translateY(3px);box-shadow:inset 2px 2px 0 #7a4a0f,0 0 0 #000}
+    .open-btn:focus-visible{outline:2px solid #fff7c8;outline-offset:3px}
+    .open-btn svg{width:12px;height:12px;fill:currentColor;shape-rendering:crispEdges;flex-shrink:0}
+    .grid[data-tile="1"] .card,.grid[data-tile="2"] .card{padding:.65rem!important}
+    .grid[data-tile="1"] .card{box-shadow:var(--frame),inset 0 0 0 2px var(--night-deep),3px 3px 0 3px rgba(0,0,0,.5)!important;gap:.5rem;text-align:center;align-items:stretch}
+    .grid[data-tile="2"] .card{box-shadow:var(--frame),inset 0 0 0 2px var(--night-deep),4px 4px 0 4px rgba(0,0,0,.5)!important;gap:.5rem}
+    .grid[data-tile="1"] .card-desc,.grid[data-tile="1"] .role,.grid[data-tile="1"] .card-foot,.grid[data-tile="1"] .patch-btn,.grid[data-tile="2"] .role,.grid[data-tile="2"] .card-foot{display:none}
+    .grid[data-tile="2"] .card-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .grid[data-tile="1"] .card-top{position:static;justify-content:center}
+    .grid[data-tile="1"] .card-top .fav-btn{position:absolute;top:6px;right:6px}
+    .grid[data-tile="1"] .card-name{font-size:.78rem;overflow-wrap:anywhere}
+    .grid[data-tile="1"] .open-btn{min-height:36px;font-size:.62rem;padding:.3rem;gap:.35rem}
+    .grid[data-tile="2"] .card-name{font-size:.86rem}
+    .grid[data-tile="2"] .open-btn{min-height:38px;font-size:.7rem}
+    .grid[data-tile="4"] .card-name{font-size:1.12rem}
+    .grid[data-tile="4"] .card-desc{font-size:.88rem}
+    .grid[data-tile="5"] .card-name{font-size:1.35rem}
+    .grid[data-tile="5"] .card-desc{font-size:1rem}
+    .grid[data-tile="5"] .open-btn{min-height:50px;font-size:.92rem}
+
+    /* ===== Bouton Filtre + panneau ===== */
+    .filter-btn{display:inline-flex;align-items:center;gap:.5rem}
+    .filter-btn svg{width:14px;height:12px;fill:currentColor;shape-rendering:crispEdges}
+    .filter-tag{display:none;font-size:.62rem;padding:.12rem .4rem;background:var(--gold-8bit);color:#1a0f00;border:1px solid #000}
+    .filter-tag.on{display:inline-block}
+    .filter-btn[aria-expanded="true"]{color:var(--gold-bright)!important}
+    .fp-backdrop{position:fixed;inset:0;z-index:59;background:transparent}
+    .fp-backdrop[hidden],.filter-pop[hidden]{display:none}
+    .filter-pop{position:fixed;z-index:60;width:min(330px,calc(100vw - 20px));padding:1rem;background:#0a0922;border:0;box-shadow:var(--frame),inset 0 0 0 2px var(--night-deep),6px 6px 0 6px rgba(0,0,0,.55);color:var(--text-main);animation:cardEnter .18s ease both}
+    .fp-title{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-family:var(--font-ui);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-bright);margin:0 0 .55rem}
+    .fp-title b{font-weight:400;color:var(--text-muted);text-transform:none;letter-spacing:0}
+    .fp-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
+    .fp-chips .chip{display:inline-flex;align-items:center;gap:.4rem;min-height:36px}
+    .chip-n{font-size:.62rem;opacity:.75}
+    .fp-slider{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+    .fp-mini,.fp-big{color:var(--gold-8bit);line-height:1;flex-shrink:0}
+    .fp-mini{font-size:.55rem}.fp-big{font-size:1.05rem}
+    .fp-slider input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:30px;background:transparent;margin:0;cursor:pointer}
+    .fp-slider input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--night-deep);border:2px solid #000;box-shadow:inset 0 0 0 1px var(--night-core)}
+    .fp-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-10px;background:var(--gold-8bit);border:2px solid #000;box-shadow:inset 2px 2px 0 var(--gold-bright),inset -2px -2px 0 #7a4a0f}
+    .fp-slider input[type=range]::-moz-range-track{height:6px;background:var(--night-deep);border:2px solid #000}
+    .fp-slider input[type=range]::-moz-range-thumb{width:14px;height:22px;border-radius:0;background:var(--gold-8bit);border:2px solid #000}
+    .fp-slider input[type=range]:focus-visible{outline:2px solid #fff7c8;outline-offset:2px}
+    .fp-reset{width:100%;min-height:38px}
+    @media (max-width:640px){
+      .filter-pop{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto}
+      .fp-backdrop{background:rgba(0,0,0,.5)}
+      .header-actions{width:100%}
+    }
   </style>
 </head>
 <body>
@@ -817,6 +892,10 @@
         </div>
 
         <div class="header-actions">
+          <button class="btn ghost filter-btn" id="filterBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterPop" title="Filtres et taille des tuiles">
+            <svg viewBox="0 0 10 8" aria-hidden="true"><path d="M0 0h10v1H0zM1 2h8v1H1zM3 4h4v1H3zM4 5h2v3H4z"/></svg>
+            <span>Filtre</span><span class="filter-tag" id="filterTag"></span>
+          </button>
           <button class="btn ghost" id="exportJsonBtn" title="Exporter vos prompts, favoris et récents en JSON">
             <i class="fa-solid fa-download"></i> Export JSON
           </button>
@@ -827,13 +906,6 @@
         </div>
       </div>
 
-      <div class="filter-bar" role="group" aria-label="Filtrer les outils">
-        <button class="chip active" data-filter="all">Tous</button>
-        <button class="chip" data-filter="favorites">Favoris</button>
-        <button class="chip" data-filter="recent">Récent</button>
-        <button class="chip" data-filter="code">Code</button>
-        <button class="chip" data-filter="search">Doc &amp; Recherche</button>
-      </div>
     </header>
 
     <div class="section-header">
@@ -910,6 +982,26 @@
         <span class="status" id="status"></span>
       </div>
     </section>
+  </div>
+
+
+  <div class="fp-backdrop" id="filterBackdrop" hidden></div>
+  <div class="filter-pop" id="filterPop" role="dialog" aria-label="Filtres et affichage" hidden>
+    <div class="fp-title">Afficher</div>
+    <div class="fp-chips" role="group" aria-label="Filtrer les outils">
+      <button class="chip active" type="button" data-filter="all">Tous <span class="chip-n" data-count="all"></span></button>
+      <button class="chip" type="button" data-filter="favorites">★ Favoris <span class="chip-n" data-count="favorites"></span></button>
+      <button class="chip" type="button" data-filter="recent">Récent <span class="chip-n" data-count="recent"></span></button>
+      <button class="chip" type="button" data-filter="code">Code <span class="chip-n" data-count="code"></span></button>
+      <button class="chip" type="button" data-filter="search">Doc &amp; Recherche <span class="chip-n" data-count="search"></span></button>
+    </div>
+    <div class="fp-title">Taille des tuiles <b id="tileLabel"></b></div>
+    <div class="fp-slider">
+      <span class="fp-mini" aria-hidden="true">■</span>
+      <input type="range" id="tileRange" min="1" max="5" step="1" value="3" aria-label="Taille des tuiles" />
+      <span class="fp-big" aria-hidden="true">■</span>
+    </div>
+    <button class="btn ghost fp-reset" type="button" id="filterReset">Réinitialiser</button>
   </div>
 
   <!-- Bouton : masquer l'interface pour voir le décor -->
@@ -1943,6 +2035,33 @@
       px.forEach(([x, y, col]) => { g.fillStyle = col; g.fillRect(x * 2, y * 2, 2, 2); });
       const link = document.getElementById('dynamicFavicon');
       if (link) link.href = c.toDataURL('image/png');
+      /* icônes d'application (écran d'accueil, raccourci, fenêtre PWA) */
+      try {
+        const mk = (size, pad) => {
+          const cv = document.createElement('canvas');
+          cv.width = cv.height = size;
+          const x = cv.getContext('2d');
+          x.fillStyle = '#0b0a2e'; x.fillRect(0, 0, size, size);
+          const k = Math.floor(size * (1 - 2 * pad) / 16), off = Math.floor((size - 16 * k) / 2);
+          px.forEach(([a, b, col]) => { x.fillStyle = col; x.fillRect(off + a * k, off + b * k, k, k); });
+          return cv.toDataURL('image/png');
+        };
+        const i192 = mk(192, 0), i512 = mk(512, 0), iMask = mk(512, 0.14);
+        const touch = document.querySelector('link[rel="apple-touch-icon"]');
+        if (touch) touch.href = mk(180, 0);
+        const manifest = {
+          name: 'Sanctuary — AI Hub', short_name: 'AI Hub', description: 'Vos outils IA, patch notes et prompts.',
+          start_url: location.href.split('#')[0], scope: location.href.split('#')[0].replace(/[^/]*$/, ''),
+          display: 'standalone', background_color: '#0b0a2e', theme_color: '#0b0a2e',
+          icons: [
+            { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: iMask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        const m = document.getElementById('appManifest');
+        if (m) m.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+      } catch (err) { /* les icônes statiques restent en place */ }
       const logo = document.querySelector('.brand-logo');
       if (logo) logo.innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges">' + px.map(([x, y, col]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`).join('') + '</svg>';
     }
@@ -1985,6 +2104,80 @@
       return `Ouvert il y a ${diffD} j`;
     }
 
+    const PIXEL_ICONS = {"claude":{"rows":[".......aa.......",".......aa.......","....a..aa..a....",".a..aa.aa.aa..a.","..aa.aaaaaa.aa..","...aaaaaaaaaa...","....aaaaaaaa....","...aaaaaaaaa....",".aaaaaaaaaaaaaa.","...aaaaaaaaaa...","..aaa.aaaa.aaa..","aa...aaaaaa...aa",".....a.aa.a.....",".....a.aa.a.....",".......aa.......",".......aa......."],"pal":{"a":"#d97757"}},"copilot":{"rows":["................","................","....wwwwwwww....","...wwwwwwwwww...","..wwwwwwwwwwww..","..wwwwwwwwwwww..",".gwwwkkwwkkwwwg.","ggwwwkkwwkkwwwgg","ggwwwkkwwkkwwwgg",".gwwwkkwwkkwwwg.","..wwwwwwwwwwww..","..wwwwwwwwwwww..","...wwwwwwwwww...","....gggggggg....","................","................"],"pal":{"w":"#e6edf3","g":"#8b9bb4","k":"#1b2030"}},"chatgpt":{"rows":["................","....baa..baa....","...baaaabaaaa...","...aa..ba..ab...","...aaabaaaaba...","..aaabaaaabaaa..",".aaaba....aaaab.","aaa.a......a.baa","aab.a......a.aaa",".baaaa....abaaa.","..aaabaaaabaaa..","...abaaaabaaa...","...ba..ab..aa...","...aaaabaaaab...","....aab..aab....","................"],"pal":{"a":"#19c37d","b":"#0f9d68"}},"gemini":{"rows":[".......bb.......",".......bb.......",".......bb.......",".......bb.......",".......bb.......","......bbbp......",".....bbbppp.....","bbbbbbbppppprrrr","bbbbbbppppprrrrr",".....pppppr.....","......pppr......",".......pr.......",".......rr.......",".......rr.......",".......rr.......",".......rr......."],"pal":{"b":"#4a8af4","p":"#a07ad8","r":"#e0707a"}},"deepseek":{"rows":["................","................","..............b.",".............bb.","....bbbbb...bbb.","..bbbbbbbb.bbbb.",".bbbbbbbbbbbbbb.","bbbbbEbbbbbbb...","bbbbbbbbbbbb....",".bbbbbbbbbbb....","..bbbbbbbbb.....","...bbbbbbb......",".....bb..bb.....","................","................","................"],"pal":{"b":"#4d6bfe","E":"#ffffff"}},"mistral":{"rows":["000.........000.","000.........000.","000.........000.","111111...111111.","111111...111111.","111111...111111.","222222222222222.","222222222222222.","222222222222222.","333...333...333.","333...333...333.","333...333...333.","444...444...444.","444...444...444.","444...444...444.","................"],"pal":{"0":"#ffd800","1":"#ffaf00","2":"#ff8205","3":"#fa500f","4":"#e10500"}},"qwen":{"rows":["....aaaaaaaa....","...aaaaaaaaaa...","..aaaaaaaaaaaa..","..aaa......aaa..",".aaa........abb.",".aaa........bbb.","aaa..........bbb","aaa..........bbb","aaa....ccc...bbb",".aaa....ccc.bbb.",".aaa.....cccbbb.","..aaa.....cccb..","..aaabbbbbbccc..","...abbbbbbbbccc.","...bbbbbbbbbb...","................"],"pal":{"a":"#8b7cf6","b":"#5b4bd6","c":"#d8ccff"}},"grok":{"rows":["................","......wwww......","....wwwwwww.ww..","...wwww..w.www..","..www.....www...","..ww.....www.w..",".www....www.www.",".ww....www...ww.",".ww...www....ww.",".www.www....www.","..w.www.....ww..","...www.....www..","..www.w..wwww...","..ww.wwwwwww....","......wwww......","................"],"pal":{"w":"#f2f2fa"}},"huggingface":{"rows":["................","....oooooooo....","...ooyyyyyyoo...","..ooyyyyyyyyoo..","..oyyyyyyyyyyo..",".oyyyyyyyyyyyyo.",".oyyykkyykkyyyo.",".oyyykkyykkyyyo.",".oyyyyyyyyyyyyo.",".oyrryyyyyyyrro.","..oyykyyyykyyo..","..ooyykkkkyyoo..","...hhhyyyyhhh...","...hhhoooohhh...","....h......h....","................"],"pal":{"y":"#ffd21e","o":"#e8a800","k":"#3a2a00","r":"#ff8a65","h":"#ff9d00"}},"perplexity":{"rows":[".......aa.......",".......aa.......","..aa...aa...ab..","..aaa..aa..abb..","...aaa.aa.abb...","....aaaaaabb....",".....aa..bb.....","aaaaaa....bbbbbb","aaaaaa....bbbbbb",".....ab..bb.....","....abbbbbbb....","...abb.bb.bbb...","..abb..bb..bbb..","..bb...bb...bb..",".......bb.......",".......bb......."],"pal":{"a":"#2ed3e6","b":"#1b9fb3"}},"phind":{"rows":["................","....aaaaaa......","..aaaaaaaaa.....","..aa.....aaa....",".aa...c...aa....",".aa...c...aa....",".aa.ccccc.aa....",".aa...c...aa....",".aa...c...aa....",".aaa.....aaa....","..aaaaaaaabb....","...aaaaaaabbb...","...........bbb..","............bbb.",".............bb.","................"],"pal":{"a":"#8b7cff","b":"#ffb347","c":"#ffe0a3"}},"you":{"rows":["................","..aaaaaaaaaaaa..",".aaaaaaaaaaaaaa.",".aaawwaaaawwaaa.",".aaaawwaawwaaaa.",".aaaaawwwwaaaaa.",".aaaaaawwaaaaaa.",".aaaaawwwwaaaaa.",".aaaaaawwaaaaaa.",".aaaaaawwaaaaaa.",".aaaaaawwaaaaaa.",".aaaaaawwaaaaaa.",".aaaaaawwaaaaaa.",".aaaaaaaaaaaaaa.","..aaaaaaaaaaaa..","................"],"pal":{"a":"#5b5ef6","w":"#ffffff"}}};
+    const _pixCache = {};
+    function pixelIconSVG(id) {
+      if (_pixCache[id]) return _pixCache[id];
+      const ic = PIXEL_ICONS[id];
+      if (!ic) return '';
+      let out = '';
+      ic.rows.forEach((row, y) => {
+        let x = 0;
+        while (x < row.length) {
+          const ch = row[x];
+          let e = x;
+          while (e < row.length && row[e] === ch) e++;
+          if (ch !== '.') out += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${ic.pal[ch]}"/>`;
+          x = e;
+        }
+      });
+      return (_pixCache[id] = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">${out}</svg>`);
+    }
+    const TILE_KEY = 'sanctuary_ai_tile_v9';
+    const TILE_NAMES = ['Mini', 'Petites', 'Moyennes', 'Grandes', 'XL'];
+    const FILTER_NAMES = { all: 'Tous', favorites: 'Favoris', recent: 'Récent', code: 'Code', search: 'Doc & Recherche' };
+    function defaultTile() { return window.innerWidth < 700 ? 2 : 3; }
+    function getTile() {
+      const v = parseInt(localStorage.getItem(TILE_KEY), 10);
+      return v >= 1 && v <= 5 ? v : defaultTile();
+    }
+    function updateFilterUI() {
+      const t = getTile();
+      dom.toolsGrid.dataset.tile = String(t);
+      const r = document.getElementById('tileRange'), l = document.getElementById('tileLabel'), tag = document.getElementById('filterTag');
+      if (r && r.value !== String(t)) r.value = String(t);
+      if (l) l.textContent = TILE_NAMES[t - 1];
+      const counts = { all: TOOLS.length, favorites: state.favorites.filter((id) => TOOLS.some((x) => x.id === id)).length, recent: state.recent.filter((x) => TOOLS.some((y) => y.id === x.id)).length, code: TOOLS.filter((x) => x.cat === 'code').length, search: TOOLS.filter((x) => x.cat === 'search').length };
+      document.querySelectorAll('.chip-n').forEach((n) => { n.textContent = counts[n.dataset.count]; });
+      if (tag) {
+        const on = state.currentFilter !== 'all';
+        tag.textContent = on ? FILTER_NAMES[state.currentFilter] : '';
+        tag.classList.toggle('on', on);
+      }
+    }
+    (function initFilterPopover() {
+      const btn = document.getElementById('filterBtn'), pop = document.getElementById('filterPop'), bd = document.getElementById('filterBackdrop');
+      document.body.appendChild(bd); document.body.appendChild(pop);
+      const isMobile = () => window.matchMedia('(max-width:640px)').matches;
+      const place = () => {
+        if (isMobile()) { pop.style.left = ''; pop.style.top = ''; return; }
+        const r = btn.getBoundingClientRect();
+        pop.style.left = Math.max(10, Math.min(window.innerWidth - pop.offsetWidth - 10, r.right - pop.offsetWidth)) + 'px';
+        pop.style.top = (r.bottom + 12) + 'px';
+      };
+      const open = (on) => {
+        pop.hidden = !on; bd.hidden = !on;
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (on) { place(); const a = pop.querySelector('.chip.active'); if (a) a.focus({ preventScroll: true }); } else btn.focus({ preventScroll: true });
+      };
+      btn.addEventListener('click', () => open(pop.hidden));
+      bd.addEventListener('click', () => open(false));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) open(false); });
+      addEventListener('resize', () => { if (!pop.hidden) place(); });
+      addEventListener('scroll', () => { if (!pop.hidden && !isMobile()) place(); }, { passive: true });
+      pop.querySelectorAll('.chip[data-filter]').forEach((c) => c.addEventListener('click', () => setTimeout(() => open(false), 120)));
+      document.getElementById('tileRange').addEventListener('input', (e) => {
+        localStorage.setItem(TILE_KEY, e.target.value);
+        updateFilterUI();
+      });
+      document.getElementById('filterReset').addEventListener('click', () => {
+        localStorage.removeItem(TILE_KEY);
+        state.currentFilter = 'all';
+        localStorage.setItem(STORAGE_KEYS.filter, 'all');
+        renderTools();
+      });
+    })();
+
     function getFilteredTools() {
       let list = [...TOOLS];
 
@@ -2006,6 +2199,7 @@
       dom.chips.forEach((chip) => {
         chip.classList.toggle('active', chip.dataset.filter === state.currentFilter);
       });
+      updateFilterUI();
 
       const list = getFilteredTools();
       dom.countLabel.textContent = `${list.length} outil${list.length > 1 ? 's' : ''}`;
@@ -2029,31 +2223,17 @@
         const toolPatches = PATCH_NOTES.filter((p) => p.toolId === tool.id);
         const hasUnreadPatch = toolPatches.some((p) => !state.readPatches.includes(p.id));
 
-        const card = document.createElement('a');
+        const card = document.createElement('div');
         card.className = 'card';
         card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
-        card.href = tool.url;
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
-
-        card.addEventListener('click', () => {
-          recordRecent(tool.id);
-          if (state.currentFilter === 'recent') {
-            setTimeout(renderTools, 80);
-          } else {
-            const foot = card.querySelector('.card-foot');
-            if (foot) foot.textContent = formatRecentLabel(tool.id);
-          }
-        });
 
         const top = document.createElement('div');
         top.className = 'card-top';
 
         const iconBox = document.createElement('span');
         iconBox.className = 'icon-box';
-        iconBox.style.color = tool.color;
         iconBox.setAttribute('aria-hidden', 'true');
-        iconBox.innerHTML = `<svg viewBox="0 0 24 24">${tool.icon}</svg>`;
+        iconBox.innerHTML = pixelIconSVG(tool.id) || `<svg viewBox="0 0 24 24" style="fill:${tool.color}">${tool.icon}</svg>`;
 
         const role = document.createElement('span');
         role.className = 'role';
@@ -2065,7 +2245,7 @@
         if (toolPatches.length > 0) {
           const patchBtn = document.createElement('button');
           patchBtn.type = 'button';
-          patchBtn.className = `mini-icon-btn ${hasUnreadPatch ? 'has-patch' : ''}`;
+          patchBtn.className = `mini-icon-btn patch-btn ${hasUnreadPatch ? 'has-patch' : ''}`;
           patchBtn.title = `Voir les patch notes de ${tool.name}`;
           patchBtn.setAttribute('aria-label', patchBtn.title);
           patchBtn.innerHTML = '<i class="fa-solid fa-scroll"></i>';
@@ -2079,7 +2259,7 @@
 
         const favBtn = document.createElement('button');
         favBtn.type = 'button';
-        favBtn.className = `mini-icon-btn ${isFav ? 'active' : ''}`;
+        favBtn.className = `mini-icon-btn fav-btn ${isFav ? 'active' : ''}`;
         favBtn.title = isFav ? 'Retirer des favoris' : 'Ajouter aux favoris';
         favBtn.setAttribute('aria-label', favBtn.title);
         favBtn.textContent = isFav ? '★' : '☆';
@@ -2105,7 +2285,29 @@
         card.appendChild(top);
         card.appendChild(name);
         card.appendChild(desc);
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+        const open = document.createElement('a');
+        open.className = 'open-btn';
+        open.href = tool.url;
+        open.target = '_blank';
+        open.rel = 'noopener noreferrer';
+        open.title = `Ouvrir ${tool.name}`;
+        open.setAttribute('aria-label', `Ouvrir ${tool.name}`);
+        open.innerHTML = '<span>Ouvrir</span><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h2v6H1zM3 2h2v4H3zM5 3h2v2H5z"/></svg>';
+        open.addEventListener('click', () => {
+          recordRecent(tool.id);
+          if (state.currentFilter === 'recent') {
+            setTimeout(renderTools, 80);
+          } else {
+            foot.textContent = formatRecentLabel(tool.id);
+            updateFilterUI();
+          }
+        });
+        actions.appendChild(open);
+
         card.appendChild(foot);
+        card.appendChild(actions);
         dom.toolsGrid.appendChild(card);
       });
     }
