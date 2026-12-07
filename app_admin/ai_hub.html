@@ -1151,6 +1151,118 @@
       .wh-iframe-hint{font-size:10px}
     }
 
+
+
+/* ===== Workhub motion & alignment polish ===== */
+@keyframes whOverlayIn { from { opacity:0 } to { opacity:1 } }
+@keyframes whDialogIn { from { opacity:0; scale:.965; translate:0 10px } to { opacity:1; scale:1; translate:0 0 } }
+@keyframes whDropdownIn { from { opacity:0; scale:.975; translate:0 -8px } to { opacity:1; scale:1; translate:0 0 } }
+@keyframes whSheetIn { from { opacity:0; translate:0 14px } to { opacity:1; translate:0 0 } }
+
+/* Menus and popovers */
+.filter-pop:not([hidden]), .theme-pop:not([hidden]), .pomo-pop:not([hidden]),
+[role="menu"]:not([hidden]), .dropdown-menu:not([hidden]), .menu-panel:not([hidden]) {
+  animation:whDropdownIn .22s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:top right;
+}
+.fp-backdrop:not([hidden]) { animation:whOverlayIn .18s ease both; }
+
+/* Dialogs already present in Workhub */
+.qs-backdrop:not([hidden]), .lk-backdrop:not([hidden]) { animation:whOverlayIn .22s ease both; }
+.qs:not([hidden]), .lk-modal:not([hidden]) {
+  animation:whDialogIn .26s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:center;
+}
+.lk-modal { will-change:opacity,scale,translate; }
+.qs { will-change:opacity,scale,translate; }
+
+#workhubSyncBackdrop:not([hidden]) { animation:whOverlayIn .22s ease both; }
+#workhubSyncPanel { animation:whDialogIn .26s cubic-bezier(.2,.8,.2,1) both; transform-origin:center; will-change:opacity,scale,translate; }
+
+/* Consistent alignment in popovers and dialogs */
+.filter-pop, .theme-pop, .pomo-pop, .qs, .lk-modal { text-align:left; }
+.fp-title, .theme-pop-title { display:flex; align-items:center; }
+.lk-modal :is(.lk-label,label) { display:block; text-align:left; line-height:1.55; }
+.lk-modal :is(input,select,textarea) { text-align:left; }
+.lk-actions { align-items:center; }
+.qs-field { align-items:center; }
+.qs-close { display:inline-flex; align-items:center; justify-content:center; }
+.prompt-library-tools { align-items:center; }
+.saved-prompt-item { align-items:center; }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .filter-pop:not([hidden]), .theme-pop:not([hidden]), .pomo-pop:not([hidden]),
+  [role="menu"]:not([hidden]), .dropdown-menu:not([hidden]), .menu-panel:not([hidden]),
+  .qs-backdrop:not([hidden]), .lk-backdrop:not([hidden]), .fp-backdrop:not([hidden]),
+  .qs:not([hidden]), .lk-modal:not([hidden]), #workhubSyncBackdrop:not([hidden]), #workhubSyncPanel { animation:none!important; }
+}
+
+
+/* ===== Correctifs mobile : centrage, filtres compacts et tuiles larges ===== */
+@media (max-width:760px) {
+  /* Les fenêtres Favoris/recherche et Bougie restent centrées, sans dépasser l'écran. */
+  .qs:not([hidden]), .filter-pop:not([hidden]), .pomo-pop:not([hidden]), .lk-modal:not([hidden]) {
+    left:50% !important;
+    right:auto !important;
+    top:50% !important;
+    bottom:auto !important;
+    width:min(440px, calc(100vw - 28px)) !important;
+    max-width:calc(100vw - 28px) !important;
+    max-height:calc(100dvh - 32px) !important;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+  }
+
+  /* Le backdrop flex centre déjà la modal de synchronisation. */
+  #workhubSyncBackdrop {
+    padding:max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  }
+  #workhubSyncPanel {
+    box-sizing:border-box;
+    width:min(430px, 100%) !important;
+    max-width:100% !important;
+    max-height:calc(100dvh - 28px) !important;
+    margin:0 auto !important;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .filter-pop:not([hidden]), .pomo-pop:not([hidden]) { transform-origin:center !important; }
+  .filter-btn { min-width:0 !important; padding-left:.55rem; padding-right:.55rem; gap:.35rem; }
+  .filter-tag.on {
+    display:inline-grid;
+    place-items:center;
+    width:17px;
+    height:17px;
+    flex:0 0 17px;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:var(--gold-bright);
+    font-size:0;
+    line-height:1;
+  }
+  .filter-tag.on::before {
+    content:"\f0b0";
+    font-family:"Font Awesome 6 Free";
+    font-weight:900;
+    font-size:13px;
+    color:var(--gold-bright);
+  }
+  /* Grandes et XL passent sur une colonne mobile au lieu de forcer une largeur fixe. */
+  .grid[data-tile="4"], .grid[data-tile="5"],
+  .tool-category-grid[data-tile="4"], .tool-category-grid[data-tile="5"] {
+    grid-template-columns:minmax(0,1fr) !important;
+    min-width:0 !important;
+    width:100%;
+  }
+  .tool-category-grid { padding-left:.5rem; padding-right:.5rem; min-width:0; }
+  .tool-category-grid .card, .grid .card { min-width:0; max-width:100%; }
+  .grid[data-tile="4"] .card, .grid[data-tile="5"] .card { overflow-wrap:anywhere; }
+}
+
 </style>
 </head>
 <body>
@@ -1212,6 +1324,9 @@
             </button>
             <button class="btn ghost theme-btn" id="themeBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePop" title="Thème et apparence">
               <i class="fa-solid fa-palette" aria-hidden="true"></i><span>Thème</span>
+            </button>
+            <button class="btn ghost sync-btn" id="workhubSyncMain" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="workhubSyncPanel" title="Synchronisation Google Drive" aria-label="Synchronisation Google Drive">
+              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
             </button>
           </div>
           <div class="workhub-clock" id="workhubClock" aria-live="off" aria-label="Heure, date et semaine">
@@ -3996,5 +4111,350 @@
 
   </script>
 
+<script>
+/* Workhub Google Drive sync — shared Web/Electron module.
+ * Data is stored in the private Google Drive appDataFolder (option A).
+ * Google OAuth client IDs are configured by the user in the Sync panel.
+ */
+(() => {
+  'use strict';
+  const APP = 'Workhub';
+  const FILE_NAME = 'workhub-sync.json';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  const META_KEY = 'workhub_sync_records_v1';
+  const WEB_CLIENT_KEY = 'workhub_google_web_client_id_v1';
+  const DESKTOP_CLIENT_KEY = 'workhub_google_desktop_client_id_v1';
+  const INTERNAL_KEYS = new Set([META_KEY, WEB_CLIENT_KEY, DESKTOP_CLIENT_KEY]);
+  const native = window.workhubSyncNative || null;
+  const isDesktop = !!native;
+  const writerId = (() => {
+    try { return localStorage.getItem('workhub_sync_writer_v1') || (() => { const v = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`); localStorage.setItem('workhub_sync_writer_v1', v); return v; })(); }
+    catch { return `${Date.now()}-${Math.random()}`; }
+  })();
+  let accessToken = null;
+  let tokenExpiresAt = 0;
+  let tokenClient = null;
+  let driveFileId = null;
+  let lastRemoteModified = null;
+  let applyingRemote = false;
+  let dirty = false;
+  let syncing = false;
+  let syncTimer = null;
+  let refreshTimer = null;
+  let status = 'Déconnecté';
+  let statusKind = 'off';
+  let lastSyncAt = null;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #workhubSyncMain{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:32px;width:32px;height:32px;padding:0!important;font-size:.82rem!important}
+    #workhubSyncMain::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1px var(--bg-surface)}
+    #workhubSyncMain[data-state="ok"]::after{background:#34d399}
+    #workhubSyncMain[data-state="busy"]::after{background:#fbbf24}
+    #workhubSyncMain[data-state="error"]::after{background:#f87171}
+    #workhubSyncBackdrop{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,6,18,.68);backdrop-filter:blur(4px)}
+    #workhubSyncBackdrop[hidden]{display:none}
+    #workhubSyncPanel{width:min(430px,100%);max-height:min(82vh,680px);overflow:auto;padding:1rem;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--border-subtle);box-shadow:var(--frame),0 16px 42px #0009;font: .78rem/1.5 var(--font-ui);}
+    #workhubSyncPanel h3{margin:0 0 .55rem;color:var(--gold-bright);font:700 .82rem var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+    #workhubSyncPanel p{margin:.5rem 0;color:var(--text-muted)}
+    #workhubSyncPanel label{display:block;margin:.75rem 0 .25rem;color:var(--gold-bright);font-weight:700}
+    #workhubSyncPanel input{box-sizing:border-box;width:100%;padding:.55rem .65rem;border:1px solid var(--border-subtle);border-radius:3px;background:var(--bg-editor);color:var(--text-main);font: .75rem var(--font-ui)}
+    #workhubSyncPanel .wh-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
+    #workhubSyncPanel .wh-actions button{font:inherit}
+    #workhubSyncPanel .wh-small{font-size:.68rem;color:var(--text-muted)}
+    #workhubSyncPanel .wh-status{display:flex;align-items:center;gap:.45rem;margin-top:.6rem}
+    #workhubSyncPanel .wh-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#94a3b8}
+    #workhubSyncMain[data-state="ok"] ~ #workhubSyncBackdrop .wh-status-dot{background:#34d399}
+    @media(max-width:600px){#workhubSyncPanel{padding:.85rem}#workhubSyncPanel .wh-actions button{flex:1 1 auto}}
+  `;
+  document.head.appendChild(style);
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'workhubSyncBackdrop';
+  backdrop.hidden = true;
+  backdrop.innerHTML = `
+    <section id="workhubSyncPanel" role="dialog" aria-modal="true" aria-labelledby="workhubSyncTitle">
+      <h3 id="workhubSyncTitle"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Synchronisation Google Drive</h3>
+      <p id="workhubSyncDescription">Les données Workhub sont stockées dans l'espace privé de l'application sur Google Drive.</p>
+      <label for="workhubSyncClientId">${isDesktop ? 'Identifiant OAuth – application de bureau' : 'Identifiant OAuth – application Web'}</label>
+      <input id="workhubSyncClientId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com">
+      ${isDesktop ? '<label for="workhubSyncClientSecret">Secret OAuth Desktop (si Google le fournit)</label><input id="workhubSyncClientSecret" type="password" autocomplete="off" placeholder="Secret client OAuth">' : ''}
+      <p class="wh-small">${isDesktop ? 'Dans Google Cloud, crée un identifiant OAuth de type Application de bureau.' : 'Dans Google Cloud, crée un identifiant OAuth de type Application Web et autorise le domaine de Workhub.'} Autorise l’API Google Drive et le scope appDataFolder.</p>
+      <div class="wh-actions"><button class="btn ghost" id="workhubSyncSave">Enregistrer</button><button class="btn" id="workhubSyncConnect">Connecter Google</button><button class="btn ghost" id="workhubSyncRun">Synchroniser</button><button class="btn ghost" id="workhubSyncDisconnect">Déconnecter</button><button class="btn ghost" id="workhubSyncClose">Fermer</button></div>
+      <p class="wh-small wh-status"><span class="wh-status-dot" aria-hidden="true"></span><span id="workhubSyncLast"></span></p>
+    </section>`;
+  document.body.appendChild(backdrop);
+  const panel = document.getElementById('workhubSyncPanel');
+
+  const $ = (id) => document.getElementById(id);
+  const clientKey = isDesktop ? DESKTOP_CLIENT_KEY : WEB_CLIENT_KEY;
+  $('workhubSyncClientId').value = localStorage.getItem(clientKey) || '';
+
+  function setStatus(label, kind = 'off') {
+    status = label; statusKind = kind;
+    $('workhubSyncMain').dataset.state = kind;
+    $('workhubSyncMain').title = `Google Drive : ${label}`;
+    $('workhubSyncMain').setAttribute('aria-label', `Synchronisation Google Drive : ${label}`);
+    $('workhubSyncLast').textContent = lastSyncAt ? `Dernière synchronisation : ${new Date(lastSyncAt).toLocaleString()}` : '';
+  }
+  function readMeta() {
+    try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch { return {}; }
+  }
+  function writeMeta(meta) {
+    applyingRemote = true;
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } finally { applyingRemote = false; }
+  }
+  function getRecords() {
+    const meta = readMeta();
+    const records = meta.records && typeof meta.records === 'object' ? meta.records : {};
+    const now = Date.now();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') continue;
+      if (!records[key] || records[key].value !== localStorage.getItem(key)) {
+        records[key] = { value: localStorage.getItem(key), updatedAt: now, writer: writerId };
+      }
+    }
+    return records;
+  }
+  function markLocalChange(key, value) {
+    if (applyingRemote || INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') return;
+    const meta = readMeta();
+    meta.records = meta.records || {};
+    meta.records[key] = { value, updatedAt: Date.now(), writer: writerId };
+    writeMeta(meta);
+    dirty = true;
+    scheduleSync();
+  }
+  const originalSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    originalSetItem.call(this, key, value);
+    if (this === localStorage) markLocalChange(String(key), String(value));
+  };
+  const originalRemoveItem = Storage.prototype.removeItem;
+  Storage.prototype.removeItem = function(key) {
+    originalRemoveItem.call(this, key);
+    if (this === localStorage) markLocalChange(String(key), null);
+  };
+  const originalClear = Storage.prototype.clear;
+  Storage.prototype.clear = function() {
+    if (this === localStorage) {
+      const keys = []; for (let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i));
+      originalClear.call(this);
+      keys.forEach((key) => markLocalChange(key, null));
+    } else originalClear.call(this);
+  };
+
+  function loadGoogleScript() {
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-workhub-gis]');
+      if (existing) { existing.addEventListener('load', resolve, {once:true}); existing.addEventListener('error', reject, {once:true}); return; }
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.defer = true; script.dataset.workhubGis = '1';
+      script.onload = resolve; script.onerror = () => reject(new Error('Impossible de charger Google Identity Services'));
+      document.head.appendChild(script);
+    });
+  }
+  async function webToken(prompt = '') {
+    const clientId = localStorage.getItem(WEB_CLIENT_KEY) || '';
+    if (!clientId) throw new Error('Ajoute ton identifiant OAuth Web dans les paramètres.');
+    await loadGoogleScript();
+    return new Promise((resolve, reject) => {
+      tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: clientId, scope: SCOPE,
+        callback: (response) => {
+          if (response.error || !response.access_token) { reject(new Error(response.error_description || response.error || 'Connexion Google refusée')); return; }
+          accessToken = response.access_token;
+          tokenExpiresAt = Date.now() + (Number(response.expires_in) || 3500) * 1000;
+          scheduleTokenRefresh(); resolve(accessToken);
+        },
+        error_callback: (error) => reject(new Error(error?.message || 'Échec de la connexion Google'))
+      });
+      tokenClient.requestAccessToken({ prompt: prompt || 'none' });
+    });
+  }
+  function scheduleTokenRefresh() {
+    clearTimeout(refreshTimer);
+    const delay = Math.max(30000, tokenExpiresAt - Date.now() - 120000);
+    refreshTimer = setTimeout(async () => {
+      try {
+        if (isDesktop) accessToken = (await native.refresh()).accessToken;
+        else await webToken('');
+        if (dirty || driveFileId) await syncNow();
+      } catch { setStatus('Reconnexion requise', 'error'); }
+    }, delay);
+  }
+  async function ensureToken(interactive = false) {
+    if (accessToken && Date.now() < tokenExpiresAt - 30000) return accessToken;
+    if (isDesktop) {
+      try {
+        const result = await native.refresh();
+        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
+        scheduleTokenRefresh(); return accessToken;
+      } catch {
+        if (!interactive) throw new Error('Connexion Google requise.');
+        const clientId = localStorage.getItem(DESKTOP_CLIENT_KEY) || '';
+        if (!clientId) throw new Error('Ajoute ton identifiant OAuth Desktop dans les paramètres.');
+        const result = await native.connect(clientId, $('workhubSyncClientSecret')?.value.trim() || '');
+        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
+        scheduleTokenRefresh(); return accessToken;
+      }
+    }
+    return webToken(interactive ? 'consent' : '');
+  }
+  async function driveFetch(url, options = {}) {
+    const token = await ensureToken(false);
+    const headers = new Headers(options.headers || {});
+    headers.set('Authorization', `Bearer ${token}`);
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) {
+      accessToken = null;
+      await ensureToken(false);
+      headers.set('Authorization', `Bearer ${accessToken}`);
+      return fetch(url, { ...options, headers });
+    }
+    if (!response.ok) {
+      let detail = ''; try { detail = (await response.json()).error?.message || ''; } catch {}
+      throw new Error(`Google Drive (${response.status}) ${detail}`.trim());
+    }
+    return response;
+  }
+  function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function mergeRecords(local, remote, preferRemote = false) {
+    const merged = { ...remote };
+    for (const [key, l] of Object.entries(local)) {
+      const r = remote[key];
+      if (!r || (!preferRemote && (Number(l.updatedAt || 0) > Number(r.updatedAt || 0) || (Number(l.updatedAt || 0) === Number(r.updatedAt || 0) && String(l.writer || '') >= String(r.writer || ''))))) merged[key] = l;
+    }
+    return merged;
+  }
+  async function findSyncFile() {
+    const q = encodeURIComponent(`'appDataFolder' in parents and name = '${FILE_NAME}' and trashed = false`);
+    const response = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=appDataFolder&fields=files(id,name,modifiedTime,version)&pageSize=10`);
+    const data = await response.json();
+    return data.files?.[0] || null;
+  }
+  async function readRemote(file) {
+    const response = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+    return response.json();
+  }
+  async function createRemote(payload) {
+    const boundary = 'workhub_sync_' + Math.random().toString(16).slice(2);
+    const metadata = { name: FILE_NAME, mimeType: 'application/json', parents: ['appDataFolder'] };
+    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(payload)}\r\n--${boundary}--`;
+    const response = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime,version', { method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body });
+    return response.json();
+  }
+  async function updateRemote(file, payload) {
+    const response = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(file.id)}?uploadType=media`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    return response.json().catch(() => ({}));
+  }
+  async function syncNow() {
+    if (syncing) return;
+    syncing = true; setStatus('Synchronisation…', 'busy');
+    try {
+      await ensureToken(false);
+      const hadPriorMeta = Object.keys(readMeta().records || {}).length > 0;
+      const local = getRecords();
+      const file = await findSyncFile();
+      let remote = {};
+      if (file) {
+        driveFileId = file.id; lastRemoteModified = file.modifiedTime || null;
+        const payload = await readRemote(file);
+        remote = payload?.records && typeof payload.records === 'object' ? payload.records : {};
+      }
+      const merged = mergeRecords(local, remote, !!file && !hadPriorMeta);
+      let applied = false;
+      applyingRemote = true;
+      try {
+        for (const [key, record] of Object.entries(merged)) {
+          if (INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') continue;
+          const current = localStorage.getItem(key);
+          if (record.value === null) { if (current !== null) { localStorage.removeItem(key); applied = true; } }
+          else if (current !== record.value) { localStorage.setItem(key, record.value); applied = true; }
+        }
+        writeMeta({ schemaVersion:1, writerId, records:merged, updatedAt:new Date().toISOString() });
+      } finally { applyingRemote = false; }
+      const payload = { app:APP, schemaVersion:1, writerId, updatedAt:new Date().toISOString(), records:merged };
+      const remoteDiffers = !equal(merged, remote);
+      if (!file) {
+        const created = await createRemote(payload); driveFileId = created.id; lastRemoteModified = created.modifiedTime || null;
+      } else if (remoteDiffers) {
+        const updated = await updateRemote(file, payload); lastRemoteModified = updated.modifiedTime || new Date().toISOString();
+      }
+      dirty = false; lastSyncAt = Date.now();
+      setStatus('Synchronisé', 'ok');
+      if (applied) {
+        setStatus('Données reçues', 'ok');
+        // Reload so the existing Workhub UI state is rebuilt from the merged localStorage.
+        setTimeout(() => location.reload(), 500);
+      }
+    } catch (error) {
+      console.error('[Workhub Sync]', error);
+      setStatus(error?.message?.includes('Connexion Google') || error?.message?.includes('identifiant OAuth') ? 'Connexion requise' : 'Erreur', 'error');
+      $('workhubSyncDescription').textContent = error?.message || 'La synchronisation a échoué.';
+      throw error;
+    } finally { syncing = false; }
+  }
+  function scheduleSync() {
+    if (applyingRemote || !accessToken) return;
+    dirty = true; clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncNow().catch(() => {}), 2500);
+  }
+  async function connect() {
+    try {
+      setStatus('Connexion…', 'busy');
+      if (isDesktop) {
+        const clientId = localStorage.getItem(DESKTOP_CLIENT_KEY) || '';
+        if (!clientId) throw new Error('Enregistre d’abord ton identifiant OAuth Desktop.');
+        const result = await native.connect(clientId, $('workhubSyncClientSecret')?.value.trim() || '');
+        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
+        scheduleTokenRefresh();
+      } else await webToken('consent');
+      setStatus('Connecté', 'ok');
+      closeSyncPanel();
+      await syncNow();
+    } catch (error) { setStatus('Connexion impossible', 'error'); $('workhubSyncDescription').textContent = error?.message || String(error); }
+  }
+  async function disconnect() {
+    try { if (isDesktop) await native.logout(); } catch {}
+    accessToken = null; tokenExpiresAt = 0; driveFileId = null; lastRemoteModified = null;
+    setStatus('Déconnecté', 'off');
+  }
+  const closeSyncPanel = () => { backdrop.hidden = true; $('workhubSyncMain').setAttribute('aria-expanded','false'); };
+  $('workhubSyncMain').addEventListener('click', () => { backdrop.hidden = !backdrop.hidden; $('workhubSyncMain').setAttribute('aria-expanded',String(!backdrop.hidden)); });
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeSyncPanel(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) closeSyncPanel(); });
+  $('workhubSyncRun').addEventListener('click', () => syncNow().catch(() => {}));
+  $('workhubSyncConnect').addEventListener('click', connect);
+  $('workhubSyncDisconnect').addEventListener('click', disconnect);
+  $('workhubSyncClose').addEventListener('click', closeSyncPanel);
+  $('workhubSyncSave').addEventListener('click', () => {
+    const value = $('workhubSyncClientId').value.trim();
+    if (value && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(value)) { $('workhubSyncDescription').textContent = 'Cet identifiant ne semble pas être un Client ID Google valide.'; return; }
+    localStorage.setItem(clientKey, value);
+    $('workhubSyncDescription').textContent = 'Identifiant enregistré sur cet appareil.';
+    setStatus('Prêt à connecter', 'off');
+  });
+  window.addEventListener('online', () => { if (accessToken && dirty) syncNow().catch(() => {}); });
+  window.addEventListener('storage', (event) => { if (event.key && !INTERNAL_KEYS.has(event.key)) { dirty = true; scheduleSync(); } });
+  setInterval(() => { if (accessToken && navigator.onLine && !syncing) syncNow().catch(() => {}); }, 120000);
+
+  // Desktop can silently renew from its encrypted refresh token. Web uses GIS silent authorization after consent.
+  (async () => {
+    try {
+      if (isDesktop) {
+        const result = await native.refresh();
+        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
+        scheduleTokenRefresh(); setStatus('Connecté', 'ok'); await syncNow();
+      } else if (localStorage.getItem(WEB_CLIENT_KEY)) {
+        await webToken(''); setStatus('Connecté', 'ok'); await syncNow();
+      }
+    } catch { setStatus('Déconnecté', 'off'); }
+  })();
+})();
+
+</script>
 </body>
 </html>
