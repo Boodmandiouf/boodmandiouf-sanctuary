@@ -1046,6 +1046,12 @@
     .tool-folder-heading{font-size:.76rem!important;padding:.35rem .5rem!important;color:var(--text-muted)}
     .tool-folder-heading .fa-folder{color:var(--gold,#f6d778)}
     .tool-folder-grid{padding:.35rem!important}
+    /* Les dossiers sont des blocs pleine largeur placés SOUS la grille de cartes de la catégorie */
+    .tool-category-group>.tool-folder-group{margin:.2rem .9rem .9rem;clear:both}
+    .tool-category-group>.tool-category-grid:empty{display:none}
+    .tool-category-group>.tool-category-grid:not(:empty)+.tool-folder-group{margin-top:.5rem}
+    .tool-folder-group>.tool-category-heading:after{content:'＋'}
+    .tool-folder-group[open]>.tool-category-heading:after{content:'−'}
     /* Curseur custom pixel-art Workhub : flèche, main interactive et texte */
     body[data-cursor="custom"], body[data-cursor="custom"] *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 2 4 25 10 19 14 29 18 27 14 17 23 17Z' fill='%23090820' stroke='%23000000' stroke-width='2'/%3E%3Cpath d='M7 6 7 20 11 16 15 26 17 25 13 15 20 15Z' fill='%23f6d778' stroke='%23fff0b0' stroke-width='1'/%3E%3Cpath d='M7 6 10 9 10 14 7 17Z' fill='%23fff7d1'/%3E%3C/svg%3E") 4 2, auto!important}
     body[data-cursor="custom"] button,body[data-cursor="custom"] a,body[data-cursor="custom"] summary,body[data-cursor="custom"] [role="button"],body[data-cursor="custom"] .card[draggable="true"]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 28V15c0-2 3-2 3 0V8c0-2 3-2 3 0v6-9c0-2 3-2 3 0v9-7c0-2 3-2 3 0v8-4c0-2 3-2 3 0v10c0 5-3 8-8 8h-2c-3 0-5-1-8-5l-3-4c-1-2 1-4 3-2z' fill='%23f6d778' stroke='%23090820' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M14 9h2v5h-2zM19 7h2v7h-2z' fill='%23fff4bd'/%3E%3C/svg%3E") 12 3, pointer!important}
@@ -3207,16 +3213,23 @@
         const count = document.createElement('span'); count.className = 'tool-category-count'; count.textContent = '0 carte';
         summary.append(left, count); details.appendChild(summary);
         const grid = document.createElement('div'); grid.className = 'tool-category-grid grid'; grid.dataset.tile = String(getTile()); details.appendChild(grid); dom.toolsGrid.appendChild(details);
-        cardGroups.set(key, { grid, count, total: 0 }); return grid;
+        cardGroups.set(key, { grid, details, count, total: 0 }); return grid;
+      };
+      const folderKeyOf = (tool) => {
+        const parts = String(tool.catLabel || '').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
+        if (parts.length < 2) return null;
+        return (tool.cat || 'personal') + '::' + (parts.slice(1).join(' / ') || 'Sans nom').toLocaleLowerCase('fr');
       };
       const getToolFolderGrid = (tool) => {
         const label = String(tool.catLabel || '');
         const parts = label.split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
         if (parts.length < 2) return getCardGroup(tool);
         const folderName = parts.slice(1).join(' / ') || 'Sans nom';
-        const folderKey = tool.cat + '::' + folderName.toLocaleLowerCase('fr');
+        const folderKey = folderKeyOf(tool);
         if (toolFolderGroups.has(folderKey)) return toolFolderGroups.get(folderKey);
-        const parent = getCardGroup({ cat: tool.cat, catLabel: parts[0] });
+        // Le volet (<details>) de la catégorie : le dossier y est ajouté après la grille, jamais dedans.
+        getCardGroup({ cat: tool.cat, catLabel: parts[0] });
+        const parentPane = cardGroups.get(tool.cat || 'personal').details;
         const details = document.createElement('details');
         details.className = 'tool-folder-group';
         details.open = true;
@@ -3235,7 +3248,7 @@
         grid.className = 'tool-category-grid grid tool-folder-grid';
         grid.dataset.tile = String(getTile());
         details.appendChild(grid);
-        parent.appendChild(details);
+        parentPane.appendChild(details);
         toolFolderGroups.set(folderKey, grid);
         toolFolderGroups.set(folderKey + '::count', count);
         return grid;
@@ -3387,9 +3400,9 @@
         card.appendChild(foot);
         card.appendChild(actions);
         getToolFolderGrid(tool).appendChild(card);
-        if (tool.cat === 'tools' && /^Outils\s*\//i.test(String(tool.catLabel || ''))) {
-          const folderName = String(tool.catLabel).replace(/^Outils\s*\//i, '').trim() || 'Sans nom';
-          const folderCount = toolFolderGroups.get(folderName.toLocaleLowerCase('fr') + '::count');
+        const fk = folderKeyOf(tool);
+        if (fk) {
+          const folderCount = toolFolderGroups.get(fk + '::count');
           if (folderCount) {
             const n = Number(folderCount.dataset.total || 0) + 1;
             folderCount.dataset.total = String(n);
@@ -4354,7 +4367,9 @@
   // Un Client ID Web est public : aucun secret client n'est intégré à la page.
   const WEB_CLIENT_ID = '325092716930-j8dtgievjjsuk9bfqnn84o1l896caorq.apps.googleusercontent.com';
   const DESKTOP_CLIENT_KEY = 'workhub_google_desktop_client_id_v1';
-  const INTERNAL_KEYS = new Set([META_KEY, WEB_CLIENT_KEY, DESKTOP_CLIENT_KEY]);
+  const LAST_KEY = 'workhub_sync_last_v1';   // date de la dernière synchro (non synchronisée elle-même)
+  const DIRTY_KEY = 'workhub_sync_dirty_v1'; // modifications locales pas encore envoyées
+  const INTERNAL_KEYS = new Set([META_KEY, WEB_CLIENT_KEY, DESKTOP_CLIENT_KEY, LAST_KEY, DIRTY_KEY]);
   const native = window.workhubSyncNative || null;
   const isDesktop = !!native;
   const writerId = (() => {
@@ -4369,11 +4384,11 @@
   let applyingRemote = false;
   let dirty = false;
   let syncing = false;
-  let syncTimer = null;
+  let pendingHinted = false;
   let refreshTimer = null;
   let status = 'Déconnecté';
   let statusKind = 'off';
-  let lastSyncAt = null;
+  let lastSyncAt = Number(localStorage.getItem(LAST_KEY)) || null;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -4382,6 +4397,8 @@
     #workhubSyncMain[data-state="ok"]::after{background:#34d399}
     #workhubSyncMain[data-state="busy"]::after{background:#fbbf24}
     #workhubSyncMain[data-state="error"]::after{background:#f87171}
+    #workhubSyncMain[data-state="pending"]::after{background:#fb923c;width:8px;height:8px;right:3px;top:3px}
+    #workhubSyncPanel #workhubSyncPending{color:#fdba74;font-weight:700}
     #workhubSyncBackdrop{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,6,18,.68);backdrop-filter:blur(4px)}
     #workhubSyncBackdrop[hidden]{display:none}
     #workhubSyncPanel{width:min(430px,100%);max-height:min(82vh,680px);overflow:auto;padding:1rem;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--border-subtle);box-shadow:var(--frame),0 16px 42px #0009;font: .78rem/1.5 var(--font-ui);}
@@ -4405,7 +4422,8 @@
   backdrop.innerHTML = `
     <section id="workhubSyncPanel" role="dialog" aria-modal="true" aria-labelledby="workhubSyncTitle">
       <h3 id="workhubSyncTitle"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Synchronisation Google Drive</h3>
-      <p id="workhubSyncDescription">Les données Workhub sont stockées dans l'espace privé de l'application sur Google Drive.</p>
+      <p id="workhubSyncDescription">Synchronisation manuelle : clique sur « Synchroniser » pour envoyer et récupérer tes données sur Google Drive (espace privé de l'application).</p>
+      <p class="wh-small" id="workhubSyncPending" hidden>● Des modifications n'ont pas encore été synchronisées.</p>
       <label for="workhubSyncClientId">${isDesktop ? 'Identifiant OAuth – application de bureau' : 'Identifiant OAuth – application Web'}</label>
       <input id="workhubSyncClientId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com">
       ${isDesktop ? '<label for="workhubSyncClientSecret">Secret OAuth Desktop (si Google le fournit)</label><input id="workhubSyncClientSecret" type="password" autocomplete="off" placeholder="Secret client OAuth">' : ''}
@@ -4431,6 +4449,20 @@
     $('workhubSyncMain').setAttribute('aria-label', `Synchronisation Google Drive : ${label}`);
     $('workhubSyncLast').textContent = lastSyncAt ? `Dernière synchronisation : ${new Date(lastSyncAt).toLocaleString()}` : '';
   }
+  const hasSyncedBefore = () => !!lastSyncAt || !!readMeta().schemaVersion;
+  // Petit message discret (même élément que les autres toasts), sans fenêtre ni prise de focus.
+  function hint(message, ms = 5200) {
+    let t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    t.textContent = message; t.classList.add('show');
+    clearTimeout(hint._t); hint._t = setTimeout(() => t.classList.remove('show'), ms);
+  }
+  function notifyPending(showHint = true) {
+    if (applyingRemote || syncing || !hasSyncedBefore()) return;
+    const line = document.getElementById('workhubSyncPending'); if (line) line.hidden = false;
+    setStatus('Modifications à synchroniser', 'pending');
+    if (showHint && !pendingHinted) { pendingHinted = true; hint('Modifications non synchronisées — ouvre ☁ Synchro pour les envoyer quand tu veux.'); }
+  }
   function readMeta() {
     try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch { return {}; }
   }
@@ -4455,10 +4487,12 @@
     if (applyingRemote || INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') return;
     const meta = readMeta();
     meta.records = meta.records || {};
+    if (meta.records[key] && meta.records[key].value === value) return; // aucune vraie modification
     meta.records[key] = { value, updatedAt: Date.now(), writer: writerId };
     writeMeta(meta);
     dirty = true;
-    scheduleSync();
+    try { localStorage.setItem(DIRTY_KEY, '1'); } catch {}
+    notifyPending();
   }
   const originalSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function(key, value) {
@@ -4508,17 +4542,9 @@
       tokenClient.requestAccessToken({ prompt: prompt || 'none' });
     });
   }
-  function scheduleTokenRefresh() {
-    clearTimeout(refreshTimer);
-    const delay = Math.max(30000, tokenExpiresAt - Date.now() - 120000);
-    refreshTimer = setTimeout(async () => {
-      try {
-        if (isDesktop) accessToken = (await native.refresh()).accessToken;
-        else await webToken('');
-        if (dirty || driveFileId) await syncNow();
-      } catch { setStatus('Reconnexion requise', 'error'); }
-    }, delay);
-  }
+  // Synchro 100 % manuelle : plus aucun renouvellement de jeton ni synchro en arrière-plan.
+  // Le jeton est (re)demandé uniquement quand tu cliques sur « Synchroniser ».
+  function scheduleTokenRefresh() { clearTimeout(refreshTimer); }
   async function ensureToken(interactive = false) {
     if (accessToken && Date.now() < tokenExpiresAt - 30000) return accessToken;
     if (isDesktop) {
@@ -4617,7 +4643,9 @@
       } else if (remoteDiffers) {
         const updated = await updateRemote(file, payload); lastRemoteModified = updated.modifiedTime || new Date().toISOString();
       }
-      dirty = false; lastSyncAt = Date.now();
+      dirty = false; lastSyncAt = Date.now(); pendingHinted = false;
+      try { localStorage.setItem(LAST_KEY, String(lastSyncAt)); localStorage.removeItem(DIRTY_KEY); } catch {}
+      const pendingLine = document.getElementById('workhubSyncPending'); if (pendingLine) pendingLine.hidden = true;
       setStatus('Synchronisé', 'ok');
       if (applied) {
         setStatus('Données reçues', 'ok');
@@ -4631,10 +4659,13 @@
       throw error;
     } finally { syncing = false; }
   }
-  function scheduleSync() {
-    if (applyingRemote || !accessToken) return;
-    dirty = true; clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => syncNow().catch(() => {}), 2500);
+  // Bouton « Synchroniser » : renouvelle le jeton si besoin (fenêtre Google uniquement à ce moment-là), puis synchronise.
+  async function manualSync() {
+    if (syncing) return;
+    if (!accessToken || Date.now() >= tokenExpiresAt - 30000) {
+      try { await ensureToken(false); } catch { return connect(); }
+    }
+    return syncNow().catch(() => {});
   }
   async function connect() {
     try {
@@ -4660,7 +4691,7 @@
   $('workhubSyncMain').addEventListener('click', () => { backdrop.hidden = !backdrop.hidden; $('workhubSyncMain').setAttribute('aria-expanded',String(!backdrop.hidden)); });
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeSyncPanel(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) closeSyncPanel(); });
-  $('workhubSyncRun').addEventListener('click', () => syncNow().catch(() => {}));
+  $('workhubSyncRun').addEventListener('click', manualSync);
   $('workhubSyncConnect').addEventListener('click', connect);
   $('workhubSyncDisconnect').addEventListener('click', disconnect);
   $('workhubSyncClose').addEventListener('click', closeSyncPanel);
@@ -4671,21 +4702,26 @@
     $('workhubSyncDescription').textContent = 'Identifiant enregistré sur cet appareil.';
     setStatus('Prêt à connecter', 'off');
   });
-  window.addEventListener('online', () => { if (accessToken && dirty) syncNow().catch(() => {}); });
-  window.addEventListener('storage', (event) => { if (event.key && !INTERNAL_KEYS.has(event.key)) { dirty = true; scheduleSync(); } });
-  setInterval(() => { if (accessToken && navigator.onLine && !syncing) syncNow().catch(() => {}); }, 120000);
+  // Modification faite dans un autre onglet : on signale seulement qu'il y a quelque chose à synchroniser.
+  window.addEventListener('storage', (event) => { if (event.key && !INTERNAL_KEYS.has(event.key)) { dirty = true; notifyPending(); } });
 
-  // Desktop can silently renew from its encrypted refresh token. Web uses GIS silent authorization after consent.
+  // Démarrage : une seule synchro à l'arrivée sur l'app (ensuite, tout est manuel).
+  // Si la reconnexion silencieuse échoue, on garde le repère « à synchroniser » si besoin.
+  dirty = localStorage.getItem(DIRTY_KEY) === '1';
+  setStatus('Synchro manuelle', 'off');
   (async () => {
     try {
       if (isDesktop) {
         const result = await native.refresh();
         accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
-        scheduleTokenRefresh(); setStatus('Connecté', 'ok'); await syncNow();
+        setStatus('Connecté', 'ok'); await syncNow();
       } else if (localStorage.getItem(WEB_CLIENT_KEY)) {
         await webToken(''); setStatus('Connecté', 'ok'); await syncNow();
       }
-    } catch { setStatus('Déconnecté', 'off'); }
+    } catch {
+      setStatus('Déconnecté', 'off');
+      if (dirty && hasSyncedBefore()) notifyPending(true);
+    }
   })();
 })();
 
