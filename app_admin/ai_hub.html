@@ -1317,7 +1317,37 @@
       .hub-wordmark { width:clamp(112px, 39vw, 158px); max-height:38px; }
       .title-line { gap:.45rem; }
     }
-  </style>
+  
+
+    /* Croix de fermeture harmonisées pour toutes les fenêtres modales */
+    .lk-modal{position:relative;padding-top:1.15rem}
+    .lk-modal .fp-title{padding-right:3.2rem;min-height:34px;display:flex;align-items:center}
+    .wh-modal-close,.cm-close,.qs-close{
+      -webkit-tap-highlight-color:transparent;appearance:none;display:inline-flex;align-items:center;justify-content:center;
+      width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:13px;
+      border:1px solid rgba(255,220,130,.42);color:#fff4d1;
+      background:linear-gradient(145deg,rgba(255,210,112,.22),rgba(83,61,143,.42));
+      box-shadow:0 5px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);
+      font-family:Arial,sans-serif;font-size:27px;font-weight:400;line-height:1;cursor:pointer;
+      transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+    }
+    .wh-modal-close{position:absolute;top:12px;right:12px;z-index:5}
+    .wh-modal-close:hover,.cm-close:hover,.qs-close:hover{
+      color:#fff;background:linear-gradient(145deg,#b87935,#6550a2);border-color:#ffe2a0;
+      transform:translateY(-2px) rotate(4deg);box-shadow:0 7px 20px rgba(0,0,0,.38),0 0 0 3px rgba(255,214,130,.12)
+    }
+    .wh-modal-close:active,.cm-close:active,.qs-close:active{transform:scale(.92)}
+    .wh-modal-close:focus-visible,.cm-close:focus-visible,.qs-close:focus-visible{outline:3px solid #ffe3a0;outline-offset:3px}
+    .cm-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .cm-close{flex:0 0 42px;font-size:27px!important;padding:0!important}
+    .qs-close{flex:0 0 42px;font-size:27px!important;padding:0!important}
+    @media(max-width:640px){
+      .wh-modal-close,.cm-close,.qs-close{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:14px;font-size:28px}
+      .wh-modal-close{top:10px;right:10px}
+      .lk-modal{padding-top:1rem}
+    }
+    @media(prefers-reduced-motion:reduce){.wh-modal-close,.cm-close,.qs-close{transition:none}}
+</style>
 </head>
 <body>
   <!-- Fond pixel-art 16-bit : lune, nuages en couches, château sur promontoire, rivière & forêt au scroll -->
@@ -1378,9 +1408,6 @@
             </button>
             <button class="btn ghost theme-btn" id="themeBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePop" title="Thème et apparence">
               <i class="fa-solid fa-palette" aria-hidden="true"></i><span>Thème</span>
-            </button>
-            <button class="btn ghost sync-btn" id="workhubSyncMain" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="workhubSyncPanel" title="Synchronisation Google Drive" aria-label="Synchronisation Google Drive">
-              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
             </button>
           </div>
           <div class="workhub-clock" id="workhubClock" aria-live="off" aria-label="Heure, date et semaine">
@@ -3603,22 +3630,31 @@
     }
 
     function exportWorkspaceJson() {
+      // Sauvegarde locale de toutes les données Workhub présentes dans le navigateur.
+      // Les anciennes clés de synchronisation Google ne sont volontairement pas exportées.
+      const excludedKeys = /^(workhub_sync_|workhub_google_)/;
+      const storage = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || excludedKeys.test(key)) continue;
+        storage[key] = localStorage.getItem(key);
+      }
       const payload = {
+        app: 'Workhub',
+        formatVersion: 2,
         exportedAt: new Date().toISOString(),
-        favorites: state.favorites,
-        recent: state.recent,
-        savedPrompts: state.savedPrompts,
-        readPatches: state.readPatches,
-        custom: state.custom
+        storage
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'workhub-backup.json';
+      a.download = `workhub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-      notify('Export JSON téléchargé');
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify('Sauvegarde locale exportée');
     }
 
     function importWorkspaceJson(file) {
@@ -3626,30 +3662,52 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(String(reader.result || '{}'));
-          if (Array.isArray(data.favorites)) {
-            state.favorites = data.favorites;
-            localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+          let imported = false;
+
+          // Nouveau format : restauration des clés locales Workhub.
+          if (data && data.app === 'Workhub' && data.storage && typeof data.storage === 'object' && !Array.isArray(data.storage)) {
+            const excludedKeys = /^(workhub_sync_|workhub_google_)/;
+            Object.entries(data.storage).forEach(([key, value]) => {
+              if (!excludedKeys.test(key) && typeof value === 'string') {
+                localStorage.setItem(key, value);
+                imported = true;
+              }
+            });
+          } else {
+            // Compatibilité avec les anciennes sauvegardes JSON Workhub.
+            if (Array.isArray(data.favorites)) {
+              state.favorites = data.favorites;
+              localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+              imported = true;
+            }
+            if (Array.isArray(data.recent)) {
+              state.recent = data.recent;
+              localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(state.recent));
+              imported = true;
+            }
+            if (Array.isArray(data.savedPrompts)) {
+              state.savedPrompts = data.savedPrompts;
+              localStorage.setItem(STORAGE_KEYS.savedPrompts, JSON.stringify(state.savedPrompts));
+              imported = true;
+            }
+            if (Array.isArray(data.readPatches)) {
+              state.readPatches = data.readPatches;
+              localStorage.setItem(STORAGE_KEYS.readPatches, JSON.stringify(state.readPatches));
+              imported = true;
+            }
+            if (Array.isArray(data.custom)) {
+              state.custom = data.custom.map(sanitizeCustom).filter(Boolean);
+              saveCustom();
+              imported = true;
+            }
           }
-          if (Array.isArray(data.recent)) {
-            state.recent = data.recent;
-            localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(state.recent));
+
+          if (!imported) {
+            notify('Sauvegarde vide ou format non reconnu');
+            return;
           }
-          if (Array.isArray(data.savedPrompts)) {
-            state.savedPrompts = data.savedPrompts;
-            localStorage.setItem(STORAGE_KEYS.savedPrompts, JSON.stringify(state.savedPrompts));
-          }
-          if (Array.isArray(data.readPatches)) {
-            state.readPatches = data.readPatches;
-            localStorage.setItem(STORAGE_KEYS.readPatches, JSON.stringify(state.readPatches));
-          }
-          if (Array.isArray(data.custom)) {
-            state.custom = data.custom.map(sanitizeCustom).filter(Boolean);
-            saveCustom();
-          }
-          renderSavedPrompts();
-          renderTools();
-          renderPatchNotes();
-          notify('Sauvegarde JSON importée');
+          notify('Sauvegarde locale importée — rechargement…');
+          setTimeout(() => location.reload(), 350);
         } catch {
           notify('Fichier JSON invalide');
         }
@@ -3783,7 +3841,7 @@
       const form = el('form', 'lk-modal'); form.hidden = true; form.noValidate = true;
       form.setAttribute('role', 'dialog'); form.setAttribute('aria-modal', 'true'); form.setAttribute('aria-labelledby', 'lkTitle');
       form.innerHTML = `
-        <div class="fp-title" id="lkTitle">Ajouter un lien</div>
+        <div class="fp-title" id="lkTitle">Ajouter un lien</div><button type="button" class="wh-modal-close lk-close" id="lkClose" aria-label="Fermer la fenêtre" title="Fermer">×</button>
         <div class="lk-preview"><span class="icon-box" id="lkIcon" aria-hidden="true"></span><span class="lk-host" id="lkHost">Le favicon est récupéré automatiquement</span></div>
         <label class="lk-label" for="lkUrl">URL</label>
         <input class="lk-input" id="lkUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="exemple.com ou https://…">
@@ -3859,6 +3917,7 @@
       f.favicon.addEventListener('input', () => { clearTimeout(t); t = setTimeout(preview, 150); });
       f.fallback.addEventListener('change', preview);
       $('lkCancel').addEventListener('click', close);
+      $('lkClose').addEventListener('click', close);
       bd.addEventListener('click', close);
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && !form.hidden) close(); });
       form.addEventListener('submit', (e) => {
@@ -4005,7 +4064,7 @@
       box.innerHTML = `
         <div class="qs-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
           <input class="qs-input" id="qsInput" type="search" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Outil, lien ou prompt…" role="combobox" aria-expanded="true" aria-controls="qsList" aria-autocomplete="list">
-          <button type="button" class="qs-close" id="qsClose" aria-label="Fermer">Esc</button></div>
+          <button type="button" class="qs-close" id="qsClose" aria-label="Fermer la recherche" title="Fermer">×</button></div>
         <ul class="qs-list" id="qsList" role="listbox"></ul>
         <div class="qs-foot">↑ ↓ naviguer · ↵ ouvrir · Esc fermer</div>`;
       document.body.append(bd, box);
@@ -4351,380 +4410,6 @@
 
   </script>
 
-<script>
-/* Workhub Google Drive sync — shared Web/Electron module.
- * Data is stored in the private Google Drive appDataFolder (option A).
- * Google OAuth client IDs are configured by the user in the Sync panel.
- */
-(() => {
-  'use strict';
-  const APP = 'Workhub';
-  const FILE_NAME = 'workhub-sync.json';
-  const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-  const META_KEY = 'workhub_sync_records_v1';
-  const WEB_CLIENT_KEY = 'workhub_google_web_client_id_v1';
-  // OAuth Client ID Google Cloud fourni pour la version Web de Workhub.
-  // Un Client ID Web est public : aucun secret client n'est intégré à la page.
-  const WEB_CLIENT_ID = '325092716930-j8dtgievjjsuk9bfqnn84o1l896caorq.apps.googleusercontent.com';
-  const DESKTOP_CLIENT_KEY = 'workhub_google_desktop_client_id_v1';
-  const LAST_KEY = 'workhub_sync_last_v1';   // date de la dernière synchro (non synchronisée elle-même)
-  const DIRTY_KEY = 'workhub_sync_dirty_v1'; // modifications locales pas encore envoyées
-  const INTERNAL_KEYS = new Set([META_KEY, WEB_CLIENT_KEY, DESKTOP_CLIENT_KEY, LAST_KEY, DIRTY_KEY]);
-  const native = window.workhubSyncNative || null;
-  const isDesktop = !!native;
-  const writerId = (() => {
-    try { return localStorage.getItem('workhub_sync_writer_v1') || (() => { const v = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`); localStorage.setItem('workhub_sync_writer_v1', v); return v; })(); }
-    catch { return `${Date.now()}-${Math.random()}`; }
-  })();
-  let accessToken = null;
-  let tokenExpiresAt = 0;
-  let tokenClient = null;
-  let driveFileId = null;
-  let lastRemoteModified = null;
-  let applyingRemote = false;
-  let dirty = false;
-  let syncing = false;
-  let pendingHinted = false;
-  let refreshTimer = null;
-  let status = 'Déconnecté';
-  let statusKind = 'off';
-  let lastSyncAt = Number(localStorage.getItem(LAST_KEY)) || null;
 
-  const style = document.createElement('style');
-  style.textContent = `
-    #workhubSyncMain{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:32px;width:32px;height:32px;padding:0!important;font-size:.82rem!important}
-    #workhubSyncMain::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1px var(--bg-surface)}
-    #workhubSyncMain[data-state="ok"]::after{background:#34d399}
-    #workhubSyncMain[data-state="busy"]::after{background:#fbbf24}
-    #workhubSyncMain[data-state="error"]::after{background:#f87171}
-    #workhubSyncMain[data-state="pending"]::after{background:#fb923c;width:8px;height:8px;right:3px;top:3px}
-    #workhubSyncPanel #workhubSyncPending{color:#fdba74;font-weight:700}
-    #workhubSyncBackdrop{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,6,18,.68);backdrop-filter:blur(4px)}
-    #workhubSyncBackdrop[hidden]{display:none}
-    #workhubSyncPanel{width:min(430px,100%);max-height:min(82vh,680px);overflow:auto;padding:1rem;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--border-subtle);box-shadow:var(--frame),0 16px 42px #0009;font: .78rem/1.5 var(--font-ui);}
-    #workhubSyncPanel h3{margin:0 0 .55rem;color:var(--gold-bright);font:700 .82rem var(--font-display);letter-spacing:.04em;text-transform:uppercase}
-    #workhubSyncPanel p{margin:.5rem 0;color:var(--text-muted)}
-    #workhubSyncPanel label{display:block;margin:.75rem 0 .25rem;color:var(--gold-bright);font-weight:700}
-    #workhubSyncPanel input{box-sizing:border-box;width:100%;padding:.55rem .65rem;border:1px solid var(--border-subtle);border-radius:3px;background:var(--bg-editor);color:var(--text-main);font: .75rem var(--font-ui)}
-    #workhubSyncPanel .wh-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
-    #workhubSyncPanel .wh-actions button{font:inherit}
-    #workhubSyncPanel .wh-small{font-size:.68rem;color:var(--text-muted)}
-    #workhubSyncPanel .wh-status{display:flex;align-items:center;gap:.45rem;margin-top:.6rem}
-    #workhubSyncPanel .wh-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#94a3b8}
-    #workhubSyncMain[data-state="ok"] ~ #workhubSyncBackdrop .wh-status-dot{background:#34d399}
-    @media(max-width:600px){#workhubSyncPanel{padding:.85rem}#workhubSyncPanel .wh-actions button{flex:1 1 auto}}
-  `;
-  document.head.appendChild(style);
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'workhubSyncBackdrop';
-  backdrop.hidden = true;
-  backdrop.innerHTML = `
-    <section id="workhubSyncPanel" role="dialog" aria-modal="true" aria-labelledby="workhubSyncTitle">
-      <h3 id="workhubSyncTitle"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Synchronisation Google Drive</h3>
-      <p id="workhubSyncDescription">Synchronisation manuelle : clique sur « Synchroniser » pour envoyer et récupérer tes données sur Google Drive (espace privé de l'application).</p>
-      <p class="wh-small" id="workhubSyncPending" hidden>● Des modifications n'ont pas encore été synchronisées.</p>
-      <label for="workhubSyncClientId">${isDesktop ? 'Identifiant OAuth – application de bureau' : 'Identifiant OAuth – application Web'}</label>
-      <input id="workhubSyncClientId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com">
-      ${isDesktop ? '<label for="workhubSyncClientSecret">Secret OAuth Desktop (si Google le fournit)</label><input id="workhubSyncClientSecret" type="password" autocomplete="off" placeholder="Secret client OAuth">' : ''}
-      <p class="wh-small">${isDesktop ? 'Dans Google Cloud, crée un identifiant OAuth de type Application de bureau.' : 'Dans Google Cloud, crée un identifiant OAuth de type Application Web et autorise le domaine de Workhub.'} Autorise l’API Google Drive et le scope appDataFolder.</p>
-      <div class="wh-actions"><button class="btn ghost" id="workhubSyncSave">Enregistrer</button><button class="btn" id="workhubSyncConnect">Connecter Google</button><button class="btn ghost" id="workhubSyncRun">Synchroniser</button><button class="btn ghost" id="workhubSyncDisconnect">Déconnecter</button><button class="btn ghost" id="workhubSyncClose">Fermer</button></div>
-      <p class="wh-small wh-status"><span class="wh-status-dot" aria-hidden="true"></span><span id="workhubSyncLast"></span></p>
-    </section>`;
-  document.body.appendChild(backdrop);
-  const panel = document.getElementById('workhubSyncPanel');
-
-  const $ = (id) => document.getElementById(id);
-  const clientKey = isDesktop ? DESKTOP_CLIENT_KEY : WEB_CLIENT_KEY;
-  // Préremplit et mémorise l'identifiant OAuth Web sur cet appareil.
-  if (!isDesktop && !localStorage.getItem(WEB_CLIENT_KEY)) {
-    localStorage.setItem(WEB_CLIENT_KEY, WEB_CLIENT_ID);
-  }
-  $('workhubSyncClientId').value = localStorage.getItem(clientKey) || '';
-
-  function setStatus(label, kind = 'off') {
-    status = label; statusKind = kind;
-    $('workhubSyncMain').dataset.state = kind;
-    $('workhubSyncMain').title = `Google Drive : ${label}`;
-    $('workhubSyncMain').setAttribute('aria-label', `Synchronisation Google Drive : ${label}`);
-    $('workhubSyncLast').textContent = lastSyncAt ? `Dernière synchronisation : ${new Date(lastSyncAt).toLocaleString()}` : '';
-  }
-  const hasSyncedBefore = () => !!lastSyncAt || !!readMeta().schemaVersion;
-  // Petit message discret (même élément que les autres toasts), sans fenêtre ni prise de focus.
-  function hint(message, ms = 5200) {
-    let t = document.getElementById('toast');
-    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-    t.textContent = message; t.classList.add('show');
-    clearTimeout(hint._t); hint._t = setTimeout(() => t.classList.remove('show'), ms);
-  }
-  function notifyPending(showHint = true) {
-    if (applyingRemote || syncing || !hasSyncedBefore()) return;
-    const line = document.getElementById('workhubSyncPending'); if (line) line.hidden = false;
-    setStatus('Modifications à synchroniser', 'pending');
-    if (showHint && !pendingHinted) { pendingHinted = true; hint('Modifications non synchronisées — ouvre ☁ Synchro pour les envoyer quand tu veux.'); }
-  }
-  function readMeta() {
-    try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch { return {}; }
-  }
-  function writeMeta(meta) {
-    applyingRemote = true;
-    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } finally { applyingRemote = false; }
-  }
-  function getRecords() {
-    const meta = readMeta();
-    const records = meta.records && typeof meta.records === 'object' ? meta.records : {};
-    const now = Date.now();
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') continue;
-      if (!records[key] || records[key].value !== localStorage.getItem(key)) {
-        records[key] = { value: localStorage.getItem(key), updatedAt: now, writer: writerId };
-      }
-    }
-    return records;
-  }
-  function markLocalChange(key, value) {
-    if (applyingRemote || INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') return;
-    const meta = readMeta();
-    meta.records = meta.records || {};
-    if (meta.records[key] && meta.records[key].value === value) return; // aucune vraie modification
-    meta.records[key] = { value, updatedAt: Date.now(), writer: writerId };
-    writeMeta(meta);
-    dirty = true;
-    try { localStorage.setItem(DIRTY_KEY, '1'); } catch {}
-    notifyPending();
-  }
-  const originalSetItem = Storage.prototype.setItem;
-  Storage.prototype.setItem = function(key, value) {
-    originalSetItem.call(this, key, value);
-    if (this === localStorage) markLocalChange(String(key), String(value));
-  };
-  const originalRemoveItem = Storage.prototype.removeItem;
-  Storage.prototype.removeItem = function(key) {
-    originalRemoveItem.call(this, key);
-    if (this === localStorage) markLocalChange(String(key), null);
-  };
-  const originalClear = Storage.prototype.clear;
-  Storage.prototype.clear = function() {
-    if (this === localStorage) {
-      const keys = []; for (let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i));
-      originalClear.call(this);
-      keys.forEach((key) => markLocalChange(key, null));
-    } else originalClear.call(this);
-  };
-
-  function loadGoogleScript() {
-    if (window.google?.accounts?.oauth2) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const existing = document.querySelector('script[data-workhub-gis]');
-      if (existing) { existing.addEventListener('load', resolve, {once:true}); existing.addEventListener('error', reject, {once:true}); return; }
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.defer = true; script.dataset.workhubGis = '1';
-      script.onload = resolve; script.onerror = () => reject(new Error('Impossible de charger Google Identity Services'));
-      document.head.appendChild(script);
-    });
-  }
-  async function webToken(prompt = '') {
-    const clientId = localStorage.getItem(WEB_CLIENT_KEY) || WEB_CLIENT_ID;
-    if (!clientId) throw new Error('Ajoute ton identifiant OAuth Web dans les paramètres.');
-    await loadGoogleScript();
-    return new Promise((resolve, reject) => {
-      tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: clientId, scope: SCOPE,
-        callback: (response) => {
-          if (response.error || !response.access_token) { reject(new Error(response.error_description || response.error || 'Connexion Google refusée')); return; }
-          accessToken = response.access_token;
-          tokenExpiresAt = Date.now() + (Number(response.expires_in) || 3500) * 1000;
-          scheduleTokenRefresh(); resolve(accessToken);
-        },
-        error_callback: (error) => reject(new Error(error?.message || 'Échec de la connexion Google'))
-      });
-      tokenClient.requestAccessToken({ prompt: prompt || 'none' });
-    });
-  }
-  // Synchro 100 % manuelle : plus aucun renouvellement de jeton ni synchro en arrière-plan.
-  // Le jeton est (re)demandé uniquement quand tu cliques sur « Synchroniser ».
-  function scheduleTokenRefresh() { clearTimeout(refreshTimer); }
-  async function ensureToken(interactive = false) {
-    if (accessToken && Date.now() < tokenExpiresAt - 30000) return accessToken;
-    if (isDesktop) {
-      try {
-        const result = await native.refresh();
-        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
-        scheduleTokenRefresh(); return accessToken;
-      } catch {
-        if (!interactive) throw new Error('Connexion Google requise.');
-        const clientId = localStorage.getItem(DESKTOP_CLIENT_KEY) || '';
-        if (!clientId) throw new Error('Ajoute ton identifiant OAuth Desktop dans les paramètres.');
-        const result = await native.connect(clientId, $('workhubSyncClientSecret')?.value.trim() || '');
-        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
-        scheduleTokenRefresh(); return accessToken;
-      }
-    }
-    return webToken(interactive ? 'consent' : '');
-  }
-  async function driveFetch(url, options = {}) {
-    const token = await ensureToken(false);
-    const headers = new Headers(options.headers || {});
-    headers.set('Authorization', `Bearer ${token}`);
-    const response = await fetch(url, { ...options, headers });
-    if (response.status === 401) {
-      accessToken = null;
-      await ensureToken(false);
-      headers.set('Authorization', `Bearer ${accessToken}`);
-      return fetch(url, { ...options, headers });
-    }
-    if (!response.ok) {
-      let detail = ''; try { detail = (await response.json()).error?.message || ''; } catch {}
-      throw new Error(`Google Drive (${response.status}) ${detail}`.trim());
-    }
-    return response;
-  }
-  function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-  function mergeRecords(local, remote, preferRemote = false) {
-    const merged = { ...remote };
-    for (const [key, l] of Object.entries(local)) {
-      const r = remote[key];
-      if (!r || (!preferRemote && (Number(l.updatedAt || 0) > Number(r.updatedAt || 0) || (Number(l.updatedAt || 0) === Number(r.updatedAt || 0) && String(l.writer || '') >= String(r.writer || ''))))) merged[key] = l;
-    }
-    return merged;
-  }
-  async function findSyncFile() {
-    const q = encodeURIComponent(`'appDataFolder' in parents and name = '${FILE_NAME}' and trashed = false`);
-    const response = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=appDataFolder&fields=files(id,name,modifiedTime,version)&pageSize=10`);
-    const data = await response.json();
-    return data.files?.[0] || null;
-  }
-  async function readRemote(file) {
-    const response = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
-    return response.json();
-  }
-  async function createRemote(payload) {
-    const boundary = 'workhub_sync_' + Math.random().toString(16).slice(2);
-    const metadata = { name: FILE_NAME, mimeType: 'application/json', parents: ['appDataFolder'] };
-    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(payload)}\r\n--${boundary}--`;
-    const response = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime,version', { method:'POST', headers:{'Content-Type':`multipart/related; boundary=${boundary}`}, body });
-    return response.json();
-  }
-  async function updateRemote(file, payload) {
-    const response = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(file.id)}?uploadType=media`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-    return response.json().catch(() => ({}));
-  }
-  async function syncNow() {
-    if (syncing) return;
-    syncing = true; setStatus('Synchronisation…', 'busy');
-    try {
-      await ensureToken(false);
-      const hadPriorMeta = Object.keys(readMeta().records || {}).length > 0;
-      const local = getRecords();
-      const file = await findSyncFile();
-      let remote = {};
-      if (file) {
-        driveFileId = file.id; lastRemoteModified = file.modifiedTime || null;
-        const payload = await readRemote(file);
-        remote = payload?.records && typeof payload.records === 'object' ? payload.records : {};
-      }
-      const merged = mergeRecords(local, remote, !!file && !hadPriorMeta);
-      let applied = false;
-      applyingRemote = true;
-      try {
-        for (const [key, record] of Object.entries(merged)) {
-          if (INTERNAL_KEYS.has(key) || key === 'workhub_sync_writer_v1') continue;
-          const current = localStorage.getItem(key);
-          if (record.value === null) { if (current !== null) { localStorage.removeItem(key); applied = true; } }
-          else if (current !== record.value) { localStorage.setItem(key, record.value); applied = true; }
-        }
-        writeMeta({ schemaVersion:1, writerId, records:merged, updatedAt:new Date().toISOString() });
-      } finally { applyingRemote = false; }
-      const payload = { app:APP, schemaVersion:1, writerId, updatedAt:new Date().toISOString(), records:merged };
-      const remoteDiffers = !equal(merged, remote);
-      if (!file) {
-        const created = await createRemote(payload); driveFileId = created.id; lastRemoteModified = created.modifiedTime || null;
-      } else if (remoteDiffers) {
-        const updated = await updateRemote(file, payload); lastRemoteModified = updated.modifiedTime || new Date().toISOString();
-      }
-      dirty = false; lastSyncAt = Date.now(); pendingHinted = false;
-      try { localStorage.setItem(LAST_KEY, String(lastSyncAt)); localStorage.removeItem(DIRTY_KEY); } catch {}
-      const pendingLine = document.getElementById('workhubSyncPending'); if (pendingLine) pendingLine.hidden = true;
-      setStatus('Synchronisé', 'ok');
-      if (applied) {
-        setStatus('Données reçues', 'ok');
-        // Reload so the existing Workhub UI state is rebuilt from the merged localStorage.
-        setTimeout(() => location.reload(), 500);
-      }
-    } catch (error) {
-      console.error('[Workhub Sync]', error);
-      setStatus(error?.message?.includes('Connexion Google') || error?.message?.includes('identifiant OAuth') ? 'Connexion requise' : 'Erreur', 'error');
-      $('workhubSyncDescription').textContent = error?.message || 'La synchronisation a échoué.';
-      throw error;
-    } finally { syncing = false; }
-  }
-  // Bouton « Synchroniser » : renouvelle le jeton si besoin (fenêtre Google uniquement à ce moment-là), puis synchronise.
-  async function manualSync() {
-    if (syncing) return;
-    if (!accessToken || Date.now() >= tokenExpiresAt - 30000) {
-      try { await ensureToken(false); } catch { return connect(); }
-    }
-    return syncNow().catch(() => {});
-  }
-  async function connect() {
-    try {
-      setStatus('Connexion…', 'busy');
-      if (isDesktop) {
-        const clientId = localStorage.getItem(DESKTOP_CLIENT_KEY) || '';
-        if (!clientId) throw new Error('Enregistre d’abord ton identifiant OAuth Desktop.');
-        const result = await native.connect(clientId, $('workhubSyncClientSecret')?.value.trim() || '');
-        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
-        scheduleTokenRefresh();
-      } else await webToken('consent');
-      setStatus('Connecté', 'ok');
-      closeSyncPanel();
-      await syncNow();
-    } catch (error) { setStatus('Connexion impossible', 'error'); $('workhubSyncDescription').textContent = error?.message || String(error); }
-  }
-  async function disconnect() {
-    try { if (isDesktop) await native.logout(); } catch {}
-    accessToken = null; tokenExpiresAt = 0; driveFileId = null; lastRemoteModified = null;
-    setStatus('Déconnecté', 'off');
-  }
-  const closeSyncPanel = () => { backdrop.hidden = true; $('workhubSyncMain').setAttribute('aria-expanded','false'); };
-  $('workhubSyncMain').addEventListener('click', () => { backdrop.hidden = !backdrop.hidden; $('workhubSyncMain').setAttribute('aria-expanded',String(!backdrop.hidden)); });
-  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeSyncPanel(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) closeSyncPanel(); });
-  $('workhubSyncRun').addEventListener('click', manualSync);
-  $('workhubSyncConnect').addEventListener('click', connect);
-  $('workhubSyncDisconnect').addEventListener('click', disconnect);
-  $('workhubSyncClose').addEventListener('click', closeSyncPanel);
-  $('workhubSyncSave').addEventListener('click', () => {
-    const value = $('workhubSyncClientId').value.trim();
-    if (value && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(value)) { $('workhubSyncDescription').textContent = 'Cet identifiant ne semble pas être un Client ID Google valide.'; return; }
-    localStorage.setItem(clientKey, value);
-    $('workhubSyncDescription').textContent = 'Identifiant enregistré sur cet appareil.';
-    setStatus('Prêt à connecter', 'off');
-  });
-  // Modification faite dans un autre onglet : on signale seulement qu'il y a quelque chose à synchroniser.
-  window.addEventListener('storage', (event) => { if (event.key && !INTERNAL_KEYS.has(event.key)) { dirty = true; notifyPending(); } });
-
-  // Démarrage : une seule synchro à l'arrivée sur l'app (ensuite, tout est manuel).
-  // Si la reconnexion silencieuse échoue, on garde le repère « à synchroniser » si besoin.
-  dirty = localStorage.getItem(DIRTY_KEY) === '1';
-  setStatus('Synchro manuelle', 'off');
-  (async () => {
-    try {
-      if (isDesktop) {
-        const result = await native.refresh();
-        accessToken = result.accessToken; tokenExpiresAt = Date.now() + (result.expiresIn || 3500) * 1000;
-        setStatus('Connecté', 'ok'); await syncNow();
-      } else if (localStorage.getItem(WEB_CLIENT_KEY)) {
-        await webToken(''); setStatus('Connecté', 'ok'); await syncNow();
-      }
-    } catch {
-      setStatus('Déconnecté', 'off');
-      if (dirty && hasSyncedBefore()) notifyPending(true);
-    }
-  })();
-})();
-
-</script>
 </body>
 </html>
