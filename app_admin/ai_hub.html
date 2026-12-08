@@ -4123,6 +4123,9 @@
   const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
   const META_KEY = 'workhub_sync_records_v1';
   const WEB_CLIENT_KEY = 'workhub_google_web_client_id_v1';
+  // OAuth Client ID Google Cloud fourni pour la version Web de Workhub.
+  // Un Client ID Web est public : aucun secret client n'est intégré à la page.
+  const WEB_CLIENT_ID = '325092716930-j8dtgievjjsuk9bfqnn84o1l896caorq.apps.googleusercontent.com';
   const DESKTOP_CLIENT_KEY = 'workhub_google_desktop_client_id_v1';
   const INTERNAL_KEYS = new Set([META_KEY, WEB_CLIENT_KEY, DESKTOP_CLIENT_KEY]);
   const native = window.workhubSyncNative || null;
@@ -4188,6 +4191,10 @@
 
   const $ = (id) => document.getElementById(id);
   const clientKey = isDesktop ? DESKTOP_CLIENT_KEY : WEB_CLIENT_KEY;
+  // Préremplit et mémorise l'identifiant OAuth Web sur cet appareil.
+  if (!isDesktop && !localStorage.getItem(WEB_CLIENT_KEY)) {
+    localStorage.setItem(WEB_CLIENT_KEY, WEB_CLIENT_ID);
+  }
   $('workhubSyncClientId').value = localStorage.getItem(clientKey) || '';
 
   function setStatus(label, kind = 'off') {
@@ -4257,7 +4264,7 @@
     });
   }
   async function webToken(prompt = '') {
-    const clientId = localStorage.getItem(WEB_CLIENT_KEY) || '';
+    const clientId = localStorage.getItem(WEB_CLIENT_KEY) || WEB_CLIENT_ID;
     if (!clientId) throw new Error('Ajoute ton identifiant OAuth Web dans les paramètres.');
     await loadGoogleScript();
     return new Promise((resolve, reject) => {
