@@ -37,6 +37,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/vbscript/vbscript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/mode/multiplex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlembedded/htmlembedded.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
@@ -421,7 +425,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-600 via-purple-600 to-pink-600 dark:from-[#00f3ff] dark:via-[#bc13fe] dark:to-[#ff2a85] bg-clip-text text-transparent">Nexus Code</h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-[#00ff9d] border border-emerald-500/30">100% Local &amp; Privé</span>
           </div>
-          <p id="headerSubtitle" class="text-xs text-slate-500 dark:text-slate-400 max-[640px]:hidden">Éditeur / Beautifier : HTML, CSS, JS, Python, PHP, C/C++, Markdown</p>
+          <p id="headerSubtitle" class="text-xs text-slate-500 dark:text-slate-400 max-[640px]:hidden">Éditeur / Beautifier : HTML, CSS, JS, Python, PHP, C/C++, Markdown, SQL, JSON, ASP, XML</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 relative">
@@ -444,7 +448,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
     </div>
   </header>
   <main class="max-w-[1600px] w-full mx-auto px-4 py-4 flex-1 flex flex-col gap-4">
-  <p id="mobileHeaderSubtitle" class="hidden max-[640px]:block text-[11px] leading-4 text-slate-500 dark:text-slate-400 px-1 -mb-1">Éditeur / Beautifier : HTML, CSS, JS, Python, PHP, C/C++, Markdown</p>
+  <p id="mobileHeaderSubtitle" class="hidden max-[640px]:block text-[11px] leading-4 text-slate-500 dark:text-slate-400 px-1 -mb-1">Éditeur / Beautifier : HTML, CSS, JS, Python, PHP, C/C++, Markdown, SQL, JSON, ASP, XML</p>
   <div id="sourcesGridContainer" data-source-panel-filter="A" class="grid grid-cols-1 md:grid-cols-2 gap-4 transition-all">
     <!-- BLOC GAUCHE : SOURCE A -->
     <div id="dropZoneA" class="rounded-2xl bg-white dark:bg-[#0e111d] border-2 border-dashed border-slate-300 dark:border-[#232946] hover:border-cyan-500 dark:hover:border-[#00f3ff] transition-all p-3 sm:p-4 flex flex-col gap-3 relative">
@@ -487,7 +491,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
       Touchez pour choisir un fichier/ZIP ou glissez-déposez
     </p>
     <p class="font-sans text-xs text-slate-400 mt-1">
-      HTML, CSS, JS, Python, PHP, C/C++, Markdown, ZIP ou dossiers
+      HTML, CSS, JS, Python, PHP, C/C++, Markdown, SQL, JSON, ASP, XML, ZIP ou dossiers
     </p>
   </div>
 </div>
@@ -570,7 +574,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
       </button>
     </div>
     <input type="text" id="pasteFileName" placeholder="Nom du fichier (facultatif : le langage est détecté automatiquement)" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-[#15192b] border border-slate-200 dark:border-[#232946] text-slate-800 dark:text-white focus:outline-none focus:border-cyan-500">
-    <textarea id="pasteTextarea" rows="10" placeholder="Collez ici votre code source (HTML, CSS, JS, Python, PHP, C/C++, Markdown...)" class="w-full p-3 rounded-xl text-xs font-mono bg-slate-100 dark:bg-[#15192b] border border-slate-200 dark:border-[#232946] text-slate-800 dark:text-white focus:outline-none focus:border-cyan-500"></textarea>
+    <textarea id="pasteTextarea" rows="10" placeholder="Collez ici votre code source (HTML, CSS, JS, Python, PHP, C/C++, Markdown, SQL, JSON, ASP, XML...)" class="w-full p-3 rounded-xl text-xs font-mono bg-slate-100 dark:bg-[#15192b] border border-slate-200 dark:border-[#232946] text-slate-800 dark:text-white focus:outline-none focus:border-cyan-500"></textarea>
     <div class="flex justify-end gap-2">
       <button onclick="closePasteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] text-slate-600 dark:text-slate-300">
         Annuler
@@ -1285,16 +1289,28 @@ function recomputeAndRender() {
 
         // ----------------------------------------------------------------------------
         const CODE_LANGUAGES = {
-            html: ['HTML (+CSS +JS)','html','htm','xhtml','svg','xml'], css: ['CSS','css'], js: ['JavaScript','js','mjs','cjs','jsx','ts','tsx','json'],
+            html: ['HTML (+CSS +JS)','html','htm','xhtml','svg'], css: ['CSS','css'], js: ['JavaScript','js','mjs','cjs','jsx','ts','tsx'],
             python: ['Python','py','pyw'], md: ['Markdown','md','markdown'], php: ['PHP','php','phtml'],
-            c: ['C','c','h'], cpp: ['C++','cpp','cc','cxx','hpp','hh','hxx']
+            c: ['C','c','h'], cpp: ['C++','cpp','cc','cxx','hpp','hh','hxx'],
+            sql: ['SQL','sql','ddl','psql','mysql','pgsql'],
+            json: ['JSON','json','jsonc','geojson'],
+            asp: ['ASP / ASP.NET','asp','aspx','ascx','asa','asax','ashx','master'],
+            xml: ['XML','xml','xsd','xsl','xslt','rss','wsdl','xaml','csproj','plist','kml']
         };
+        // Blocs serveur ASP / ASP.NET : <% ... %>, <%= ... %>, <%@ ... %>, <%-- ... --%>
+        const ASP_RE = /<%[\s\S]*?%>/;
+        // Début typique d'un script SQL (commentaires éventuels, puis une instruction reconnaissable)
+        const SQL_START_RE = /^\s*(?:(?:--[^\n]*|\/\*[\s\S]*?\*\/)\s*)*(?:select\s+[\w@'"`*(\[]|insert\s+into\b|update\s+[\w`"\[.]+\s+set\b|delete\s+from\b|create\s+(?:or\s+replace\s+)?(?:(?:global\s+)?temp(?:orary)?\s+)?(?:unique\s+)?(?:table|view|index|database|schema|procedure|function|trigger|sequence)\b|alter\s+table\b|drop\s+(?:table|view|index|database|schema)\b|truncate\s+table\b|with\s+[\w"`\[\]]+\s+as\s*\(|use\s+[\w`\[\]"]+\s*;|declare\s+@)/i;
         function detectCodeLanguage(fileName, text='') {
             const ext=(fileName||'').split('.').pop().toLowerCase();
             for(const [k,v] of Object.entries(CODE_LANGUAGES)) if(v.slice(1).includes(ext)) return k;
             const t=String(text).trim();
             if(/^<!doctype\s+html|<html[\s>]/i.test(t)) return 'html';
+            if(/^<\?xml\b/i.test(t)) return /<svg[\s>]/i.test(t)?'html':'xml';
+            if(ASP_RE.test(t) && !/<\?(php|=)/i.test(t)) return 'asp';
             if(/^<\?(php)?/i.test(t)) return 'php';
+            if(/^[\[{]/.test(t) && t.length<2000000){ try{ JSON.parse(t); return 'json'; }catch(e){} }
+            if(SQL_START_RE.test(t)) return 'sql';
             if(/^\s*#include\s*[<"]/m.test(t)) return /\bstd::|\bclass\s+\w+|\btemplate\s*</.test(t)?'cpp':'c';
             if(/^<\/?[a-z][\w-]*[\s>\/]/i.test(t) && /<\/[a-z][\w-]*>/i.test(t)) return 'html';
             if(/\b(def|import|from)\s+\w+|:\s*(#.*)?$/m.test(t)&&!/[{};]/.test(t)) return 'python';
@@ -1304,9 +1320,9 @@ function recomputeAndRender() {
             if(/#include\s*[<"]|\bstd::|\bint\s+main\s*\(/.test(t)) return 'cpp';
             return 'js';
         }
-        const CODE_TEXT_EXT_REGEX = /\.(css|scss|js|mjs|cjs|jsx|ts|tsx|py|pyw|php|phtml|c|h|cpp|cc|cxx|hpp|hh|hxx|xml|svg|yml|yaml)$/i;
-        const CODE_FILE_EXTS = new Set(['svg','xml','html','htm','xhtml','css','js','mjs','cjs','jsx','ts','tsx','py','pyw','md','markdown','php','phtml','c','h','cpp','cc','cxx','hpp','hh','hxx','json']);
-        const CODE_EXT_BY_LANG = {html:'html',css:'css',js:'js',python:'py',md:'md',php:'php',c:'c',cpp:'cpp'};
+        const CODE_TEXT_EXT_REGEX = /\.(css|scss|js|mjs|cjs|jsx|ts|tsx|py|pyw|php|phtml|c|h|cpp|cc|cxx|hpp|hh|hxx|xml|svg|yml|yaml|json|jsonc|geojson|sql|ddl|psql|mysql|pgsql|asp|aspx|ascx|asa|asax|ashx|master|xsd|xsl|xslt|rss|wsdl|xaml|csproj|plist|kml)$/i;
+        const CODE_FILE_EXTS = new Set(['svg','xml','html','htm','xhtml','css','js','mjs','cjs','jsx','ts','tsx','py','pyw','md','markdown','php','phtml','c','h','cpp','cc','cxx','hpp','hh','hxx','json', ...Object.values(CODE_LANGUAGES).flatMap(v=>v.slice(1))]);
+        const CODE_EXT_BY_LANG = {html:'html',css:'css',js:'js',python:'py',md:'md',php:'php',c:'c',cpp:'cpp',sql:'sql',json:'json',asp:'asp',xml:'xml'};
         // Décide si un contenu (hors favoris, déjà testés avant) est du code : extension connue, sinon indices dans le texte.
         function looksLikeCode(fileName, text) {
             const t = String(text || '').trim();
@@ -1316,6 +1332,7 @@ function recomputeAndRender() {
             if (/^[\[{]/.test(t)) { try { JSON.parse(t); return true; } catch (e) {} }
             if (/^<!doctype\s+html|^<html[\s>]/i.test(t)) return true;
             if (/^<\?(php)?/i.test(t)) return true;
+            if (ASP_RE.test(t) || SQL_START_RE.test(t)) return true;
             if (/^<\/?[a-z][\w-]*[\s>\/]/i.test(t) && /<\/[a-z][\w-]*>|\/>/i.test(t)) return true;
             if (/^\s*#include\s*[<"]/m.test(t)) return true;
             if (/^\s*(def\s+\w+\s*\(.*\)\s*:|class\s+\w+(\(.*\))?\s*:|from\s+[\w.]+\s+import\s+|import\s+[\w.]+(\s+as\s+\w+)?\s*$|if\s+__name__\s*==)/m.test(t)) return true;
@@ -1496,9 +1513,320 @@ function recomputeAndRender() {
             return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
         }
         function formatMarkdownCode(text,o={}){let r=String(text||'').replace(/\r\n?/g,'\n').split('\n').map(x=>x.trimEnd()).join('\n').replace(/\n{3,}/g,'\n\n').trim();return(o.style==='oneLine'||o.style==='minified')?collapseWhitespacePreserveLiterals(r):r;}
-        function beautifyCode(text,lang,o={}){const l=lang==='auto'?detectCodeLanguage('',text):lang;if(l==='html')return formatHtmlCode(text,o);if(l==='python')return formatPythonCode(text,o);if(l==='md')return formatMarkdownCode(text,o);return formatBracedCode(text,o);}
+        // ===== Formats ajoutés : JSON / XML / SQL / ASP =====
+        function formatJsonCode(text,o={}){
+            const src=String(text||'').replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').trim(); if(!src)return '';
+            const size=indentSizeOf(o,2),tabs=!!o.useTabs,style=o.style||'standard';
+            const mini=(style==='oneLine'||style==='minified');
+            // Jetons : chaînes (" ou '), commentaires (JSONC), ponctuation, littéraux (nombres, true, false, null...)
+            const toks=src.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\/|[{}\[\],:]|[^\s{}\[\],:"'\/]+|\//g)||[];
+            const isCom=t=>t.startsWith('//')||t.startsWith('/*');
+            const isPunct=t=>t.length===1&&'{}[],:'.indexOf(t)>=0;
+            if(mini){
+                let r='',prev='';
+                for(const t of toks){
+                    if(isCom(t))continue;
+                    if(r&&!isPunct(prev)&&!isPunct(t))r+=' ';
+                    r+=t;prev=t;
+                }
+                return r;
+            }
+            const out=[],stack=[];let cur='',level=0;
+            const ind=()=>makeIndent(level,size,tabs);
+            const emit=()=>{const c=cur.replace(/\s+$/,'');if(c)out.push(ind()+c);cur='';};
+            for(let i=0;i<toks.length;i++){
+                const t=toks[i];
+                if(!stack.length&&cur&&/[}\]]$/.test(cur)&&t!==','&&!isCom(t))emit(); // plusieurs valeurs racine (NDJSON)
+                if(isCom(t)){
+                    if(t.startsWith('//')){if(cur.trim()){cur+=' '+t;emit();}else{cur=t;emit();}}
+                    else{if(cur.trim())cur+=' '+t;else{cur=t;if(/\n/.test(t))emit();}}
+                    continue;
+                }
+                if(t==='{'||t==='['){
+                    const close=t==='{'?'}':']';
+                    if(toks[i+1]===close){cur+=t+close;i++;continue;}
+                    if(t==='['&&style!=='standard'&&style!=='expanded'){
+                        // style compact : les tableaux de valeurs simples restent sur une ligne
+                        let k=i+1,ok=true;const items=[];
+                        for(;k<toks.length&&toks[k]!==']';k++){const x=toks[k];if(x==='{'||x==='['||isCom(x)){ok=false;break;}if(x!==',')items.push(x);}
+                        if(ok&&k<toks.length){const inl='['+items.join(', ')+']';if((ind()+cur+inl).length<=100){cur+=inl;i=k;continue;}}
+                    }
+                    cur+=t;emit();level++;stack.push(t);continue;
+                }
+                if(t==='}'||t===']'){
+                    if(cur.trim())emit();
+                    level=Math.max(0,level-1);stack.pop();cur=t;continue;
+                }
+                if(t===','){
+                    cur+=',';emit();
+                    if(style==='expanded'&&level===1)out.push('');
+                    continue;
+                }
+                if(t===':'){cur+=': ';continue;}
+                cur+=t;
+            }
+            if(cur.trim())emit();
+            return out.join('\n');
+        }
+        function formatXmlCode(text,o={}){
+            const raw=String(text||'').replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').trim(); if(!raw)return '';
+            const size=indentSizeOf(o,2),tabs=!!o.useTabs,style=o.style||'standard';
+            const mini=(style==='oneLine'||style==='minified');
+            const tokRe=/<\!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![A-Za-z][^>\[]*(?:\[[\s\S]*?\]\s*)?>|<\/?[A-Za-z_:][^\s\/>]*(?:"[^"]*"|'[^']*'|[^>"'])*>|[^<]+|</g;
+            const toks=[];let m;
+            while((m=tokRe.exec(raw))!==null){
+                const s=m[0];let t;
+                if(s.startsWith('<\x21--'))t='comment';
+                else if(s.startsWith('<![CDATA['))t='cdata';
+                else if(s.startsWith('<?'))t='pi';
+                else if(/^<![A-Za-z]/.test(s))t='doctype';
+                else if(/^<\/[A-Za-z_:]/.test(s))t='close';
+                else if(/^<[A-Za-z_:]/.test(s))t=/\/\s*>$/.test(s)?'self':'open';
+                else t='text';
+                toks.push({t,s});
+            }
+            const blank=k=>k&&k.t==='text'&&!k.s.trim();
+            if(mini){
+                let r='';
+                for(let i=0;i<toks.length;i++){
+                    const k=toks[i];
+                    if(k.t==='text'){
+                        if(blank(k))continue;
+                        let x=k.s.replace(/\s+/g,' ');
+                        if(!toks[i-1]||toks[i-1].t==='open')x=x.replace(/^ /,'');
+                        if(!toks[i+1]||toks[i+1].t==='close')x=x.replace(/ $/,'');
+                        r+=x;continue;
+                    }
+                    if(k.t==='comment')continue;
+                    r+=k.s;
+                }
+                return r;
+            }
+            const out=[];let level=0;const ind=()=>makeIndent(level,size,tabs);
+            const norm=s=>s.replace(/\s+/g,' ').trim();
+            for(let i=0;i<toks.length;i++){
+                const k=toks[i];
+                if(k.t==='text'){if(blank(k))continue;out.push(ind()+norm(k.s));continue;}
+                if(k.t==='close'){level=Math.max(0,level-1);out.push(ind()+k.s);continue;}
+                if(k.t==='open'){
+                    let j=i+1;while(blank(toks[j]))j++;
+                    const n=toks[j];
+                    if(n&&n.t==='close'){out.push(ind()+k.s+n.s);i=j;continue;}                       // <a></a>
+                    const n2=toks[j+1];
+                    if(n&&(n.t==='text'||n.t==='cdata')&&n2&&n2.t==='close'){                           // <a>texte</a>
+                        out.push(ind()+k.s+(n.t==='text'?norm(n.s):n.s)+n2.s);i=j+1;continue;
+                    }
+                    out.push(ind()+k.s);level++;continue;
+                }
+                out.push(ind()+k.s);
+            }
+            return out.join('\n');
+        }
+        function formatSqlCode(text,o={}){
+            const src=String(text||'').replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').trim(); if(!src)return '';
+            const size=indentSizeOf(o,2),tabs=!!o.useTabs,style=o.style||'standard';
+            const mini=(style==='oneLine'||style==='minified');
+            const reStd=/--[^\n]*|#(?=[ \t])[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]\n]*\]|::|:[A-Za-z_]\w*|[A-Za-z_@#$][\w$@#.]*|\d[\w.]*|\?|<=>|<>|<=|>=|!=|==|\|\||&&|->>|->|=>|:=|<<|>>|[<>=!|&^~%+\-*\/]|\s+|[\s\S]/g;
+            const reBs=/--[^\n]*|#(?=[ \t])[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^'\\]|\\[\s\S]|'')*'|"(?:[^"\\]|\\[\s\S]|"")*"|`[^`]*`|\[[^\]\n]*\]|::|:[A-Za-z_]\w*|[A-Za-z_@#$][\w$@#.]*|\d[\w.]*|\?|<=>|<>|<=|>=|!=|==|\|\||&&|->>|->|=>|:=|<<|>>|[<>=!|&^~%+\-*\/]|\s+|[\s\S]/g;
+            const re=/\\['"]/.test(src)?reBs:reStd;   // chaînes avec échappement \' (MySQL) si présent
+            const toks=[];let m;re.lastIndex=0;
+            while((m=re.exec(src))!==null){if(m[0]==='')break;if(/^\s+$/.test(m[0]))continue;toks.push(m[0]);}
+            const isLineC=s=>s.startsWith('--')||/^#\s/.test(s),isBlockC=s=>s.startsWith('/*');
+            if(mini){
+                let r='',prev='';
+                for(const s of toks){
+                    if(isLineC(s))continue;
+                    if(isBlockC(s)&&!/^\/\*[!+]/.test(s))continue;   // on garde /*! ... */ et /*+ ... */ (indices MySQL/Oracle)
+                    const wordy=s!=='::'&&/^[A-Za-z0-9_@#$'"`\[:?]/.test(s),prevWordy=/[A-Za-z0-9_@#$'"`\]?]$/.test(prev);
+                    const opRe=/[<>=!|&^~%+\-*\/]/;
+                    const risk=opRe.test(prev.slice(-1))&&opRe.test(s[0])&&(prev.slice(-1)==='-'&&s[0]==='-'||prev.slice(-1)==='/'&&s[0]==='*'||/[<>=!|&^~%+\-*\/]{2}/.test(prev.slice(-1)+s[0]));
+                    if(r&&((wordy&&prevWordy)||risk))r+=' ';
+                    r+=s;prev=s;
+                }
+                return r;
+            }
+            const KWSET=new Set('AS AND OR NOT NULL IN IS LIKE ILIKE BETWEEN EXISTS DISTINCT ALL ANY SOME CASE WHEN THEN ELSE END ON ASC DESC TOP INTO CREATE ALTER DROP TABLE VIEW INDEX UNIQUE PRIMARY FOREIGN KEY REFERENCES DEFAULT CONSTRAINT CHECK IF BEGIN COMMIT ROLLBACK TRANSACTION USING OVER TRUNCATE ADD COLUMN CASCADE DATABASE SCHEMA PROCEDURE FUNCTION TRIGGER RETURNS DECLARE EXEC EXECUTE'.split(' '));
+            const CLAUSE=new Set(['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','UNION','UNION ALL','INTERSECT','EXCEPT','INSERT INTO','VALUES','DELETE FROM','RETURNING']);
+            const JOINS=new Set(['JOIN','INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','CROSS JOIN','NATURAL JOIN','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN']);
+            const PHRASES=['PARTITION BY','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN','GROUP BY','ORDER BY','INSERT INTO','DELETE FROM','UNION ALL','INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','CROSS JOIN','NATURAL JOIN'];
+            const EXTRA_CL=new Set(['SET','UPDATE','WITH']);
+            const out=[],stack=[];
+            let line='',lineLevel=0,base=0,pd=0,clause='',stmtFirst=true,stmtType='',tableDDL=false,caseDepth=0;
+            let prev='',prevPrev='',prevType='',noSpace=false,forceBreak=false,pendingList=false,afterTop=false,between=false;
+            const ind=l=>makeIndent(l,size,tabs);
+            const flush=()=>{if(line.trim())out.push(line.replace(/\s+$/,''));line='';};
+            const startLine=l=>{flush();lineLevel=l;line=ind(l);};
+            const isPlainName=(p,pp)=>{const P=p.toUpperCase();return !KWSET.has(P)&&!CLAUSE.has(P)&&!JOINS.has(P)&&!EXTRA_CL.has(P)&&!/^(INTO|TABLE|UPDATE|JOIN|FROM|ON|PRIMARY|FOREIGN|UNIQUE|REFERENCES)$/.test((pp||'').toUpperCase().split(' ').pop());};
+            const needSpace=(txt)=>{
+                if(noSpace)return false;
+                if(txt===','||txt===';'||txt===')'||txt==='.'||txt==='::')return false;
+                if(prev==='('||prev==='.'||prev==='::')return false;
+                if(prevType==='word'&&/\.$/.test(prev))return false;
+                if(txt==='(')return !(prevType==='word'&&isPlainName(prev,prevPrev));
+                return true;
+            };
+            const add=txt=>{if(line.trim()&&needSpace(txt))line+=' ';line+=txt;};
+            const mark=(txt,type)=>{prevPrev=prev;prev=txt;prevType=type;};
+            const resetStmt=()=>{base=0;clause='';stack.length=0;pd=0;stmtFirst=true;stmtType='';tableDDL=false;caseDepth=0;pendingList=false;afterTop=false;between=false;noSpace=false;prev='';prevPrev='';prevType='';lineLevel=0;};
+            for(let i=0;i<toks.length;i++){
+                const s=toks[i];
+                if(isLineC(s)||isBlockC(s)){
+                    if(line.trim())line+=' '+s;else line=ind(lineLevel)+s;
+                    if(isLineC(s))forceBreak=true;
+                    continue;
+                }
+                if(forceBreak){startLine(lineLevel);forceBreak=false;}
+                let type='punct';
+                if(/^[A-Za-z_@#$]/.test(s))type='word';
+                else if(/^['"`\[]/.test(s))type='quoted';
+                else if(/^\d/.test(s))type='num';
+                else if(s==='::'||/^[<>=!|&^~%+\-*\/]+$/.test(s))type='op';
+                else if(s[0]===':'||s==='?')type='param';
+                const up=s.toUpperCase();
+                if(stmtFirst&&type==='word')stmtType=up;
+                // --- liste après SELECT / SET : la 1re expression passe à la ligne
+                if(pendingList){
+                    if(type==='word'&&(up==='DISTINCT'||up==='ALL'||up==='TOP'||up==='DISTINCTROW')){afterTop=(up==='TOP');}
+                    else if(afterTop&&type==='num'){afterTop=false;}
+                    else{pendingList=false;afterTop=false;startLine(base+1);}
+                }
+                if(type==='word'){
+                    let phrase=up,used=1;
+                    for(const ph of PHRASES){const parts=ph.split(' ');let ok=true;for(let k=0;k<parts.length;k++){const tk=toks[i+k];if(!tk||tk.toUpperCase()!==parts[k]){ok=false;break;}}if(ok){phrase=ph;used=parts.length;break;}}
+                    if(pd===0){
+                        const isClause=CLAUSE.has(phrase)||JOINS.has(phrase)||(stmtFirst&&(phrase==='UPDATE'||phrase==='WITH'))||(phrase==='SET'&&(clause==='UPDATE'||stmtFirst));
+                        if(isClause){
+                            startLine(base);line+=phrase;
+                            clause=JOINS.has(phrase)?'JOIN':phrase;between=false;caseDepth=0;
+                            pendingList=(phrase==='SELECT'||phrase==='SET');
+                            i+=used-1;mark(phrase,'word');noSpace=false;stmtFirst=false;continue;
+                        }
+                        if((up==='AND'||up==='OR')&&caseDepth===0&&(clause==='WHERE'||clause==='ON'||clause==='HAVING')){
+                            if(up==='AND'&&between){between=false;add(up);mark(up,'word');noSpace=false;stmtFirst=false;continue;}
+                            startLine(base+1);line+=up;mark(up,'word');noSpace=false;stmtFirst=false;continue;
+                        }
+                        if(up==='ON'&&clause==='JOIN')clause='ON';
+                    }
+                    if(up==='BETWEEN')between=true;
+                    if(up==='CASE')caseDepth++;
+                    else if(up==='END'&&caseDepth>0)caseDepth--;
+                    if(stmtType==='CREATE'&&up==='TABLE'&&pd===0&&!stack.length)tableDDL=true;
+                    const txt=phrase!==up?phrase:(KWSET.has(up)?up:s);
+                    i+=used-1;add(txt);mark(txt,'word');noSpace=false;stmtFirst=false;continue;
+                }
+                if(s==='('){
+                    const nx=(toks[i+1]||'').toUpperCase();
+                    const sub=(nx==='SELECT'||nx==='WITH');
+                    const block=!sub&&tableDDL&&pd===0&&!stack.length;
+                    if(sub||block){
+                        add('(');
+                        stack.push({block,lineLevel,base,clause,pd});
+                        pd=0;clause='';
+                        if(block){tableDDL=false;startLine(lineLevel+1);}else{base=lineLevel+1;}
+                    }else{add('(');pd++;}
+                    mark('(','punct');noSpace=false;stmtFirst=false;continue;
+                }
+                if(s===')'){
+                    if(pd>0){pd--;add(')');}
+                    else if(stack.length){const e=stack.pop();startLine(e.lineLevel);line+=')';base=e.base;clause=e.clause;pd=e.pd;}
+                    else add(')');
+                    mark(')','punct');noSpace=false;continue;
+                }
+                if(s===','){
+                    add(',');
+                    const top=stack[stack.length-1];
+                    if(pd===0){
+                        if(top&&top.block)startLine(top.lineLevel+1);
+                        else if(!top&&(clause==='SELECT'||clause==='SET'))startLine(base+1);
+                        else if(top&&(clause==='SELECT'||clause==='SET'))startLine(base+1);
+                        else if(clause==='WITH')startLine(base);
+                    }
+                    mark(',','punct');noSpace=false;continue;
+                }
+                if(s===';'){
+                    add(';');flush();
+                    if(style!=='compact'&&out.length&&out[out.length-1]!=='')out.push('');
+                    resetStmt();continue;
+                }
+                // opérateurs unaires (-1, +x) : pas d'espace avant l'opérande
+                const unary=(s==='-'||s==='+')&&(!prev||prevType==='op'||prev==='('||prev===','||CLAUSE.has(prev)||(prevType==='word'&&KWSET.has(prev.toUpperCase())));
+                add(s);mark(s,type);noSpace=unary;stmtFirst=false;
+            }
+            flush();
+            return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+        }
+        // Réindente le corps d'un bloc serveur <% ... %> multi-lignes (VBScript ou C#/accolades)
+        function reindentAspBlock(block,lead,size,tabs){
+            const m=/^<%(=|@|#|\$|--|:)?([\s\S]*?)(--)?%>$/.exec(block);
+            if(!m||m[1]==='@'||m[1]==='--'||m[3])return block;
+            if(m[2].indexOf('\n')<0)return block;
+            const lines=m[2].replace(/\t/g,'    ').split('\n').map(x=>x.trim());
+            while(lines.length&&!lines[0])lines.shift();
+            while(lines.length&&!lines[lines.length-1])lines.pop();
+            if(!lines.length)return block;
+            const pad=n=>lead+makeIndent(n,size,tabs);
+            const isVb=lines.some(l=>/^(End\s+(If|Sub|Function|Select|With|Class)|Next|Wend|Loop|Dim|Set|ElseIf|Response\.Write)\b/i.test(l))||!lines.some(l=>/[;{}]\s*$/.test(l));
+            const res=[];let lvl=1;
+            if(!isVb){
+                for(const l of lines){
+                    if(!l){res.push('');continue;}
+                    const clean=l.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g,'');
+                    const opens=(clean.match(/\{/g)||[]).length,closes=(clean.match(/\}/g)||[]).length;
+                    const lead0=(clean.match(/^\s*\}+/)||[''])[0].replace(/\s/g,'').length;
+                    res.push(pad(Math.max(1,lvl-lead0))+l);
+                    lvl=Math.max(1,lvl+opens-closes);
+                }
+            }else{
+                const open=/^(?:(?:Public|Private|Protected|Friend|Shared|Static)\s+)*(?:Sub|Function|Class|Property|Module|Namespace)\b|^For\b|^Do\b|^While\b|^With\b|^Try\b|^If\b.*\bThen\s*(?:'.*)?$/i;
+                const close=/^End\s+(?:If|Sub|Function|Class|Property|Module|Namespace|With|Try)\b|^Next\b|^Loop\b|^Wend\b/i;
+                const mid=/^(?:Else\b|ElseIf\b|Catch\b|Finally\b)/i;
+                for(const l of lines){
+                    if(!l){res.push('');continue;}
+                    let at=lvl;
+                    if(/^End\s+Select\b/i.test(l)){lvl=Math.max(1,lvl-2);at=lvl;}
+                    else if(close.test(l)){lvl=Math.max(1,lvl-1);at=lvl;}
+                    else if(mid.test(l))at=Math.max(1,lvl-1);
+                    else if(/^Case\b/i.test(l))at=Math.max(1,lvl-1);
+                    res.push(pad(at)+l);
+                    if(/^Select\s+Case\b/i.test(l))lvl+=2;
+                    else if(open.test(l))lvl++;
+                }
+            }
+            return '<%'+(m[1]||'')+'\n'+res.join('\n')+'\n'+lead+'%>';
+        }
+        function formatAspCode(text,o={}){
+            const raw=String(text||'').replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'');
+            if(!raw.trim())return '';
+            // Les blocs serveur sont masqués pendant le formatage du HTML, puis remis à leur place
+            const blocks=[];
+            const masked=raw.replace(/<%[\s\S]*?%>/g,b=>{blocks.push(b);return '__NXASP'+(blocks.length-1)+'__';});
+            const mini=(o.style==='oneLine'||o.style==='minified');
+            const size=indentSizeOf(o,2),tabs=!!o.useTabs;
+            const html=formatHtmlCode(masked,o);
+            return html.split('\n').map(line=>{
+                if(line.indexOf('__NXASP')<0)return line;
+                const lead=(line.match(/^[ \t]*/)||[''])[0];
+                return line.replace(/__NXASP(\d+)__/g,(mm,n)=>{const b=blocks[+n];return b===undefined?mm:(mini?b:reindentAspBlock(b,lead,size,tabs));});
+            }).join('\n');
+        }
+        function beautifyCode(text,lang,o={}){const l=lang==='auto'?detectCodeLanguage('',text):lang;if(l==='html')return formatHtmlCode(text,o);if(l==='python')return formatPythonCode(text,o);if(l==='md')return formatMarkdownCode(text,o);if(l==='json')return formatJsonCode(text,o);if(l==='xml')return formatXmlCode(text,o);if(l==='sql')return formatSqlCode(text,o);if(l==='asp')return formatAspCode(text,o);return formatBracedCode(text,o);}
         function syncCodeOption(k,v){state.codeMerge[k]=v;renderCodeWorkspace();scheduleWorkspaceAutosave();}
-        function codeMirrorMode(lang){return ({html:'htmlmixed',css:'css',js:'javascript',python:'python',md:'markdown',php:'application/x-httpd-php',c:'text/x-csrc',cpp:'text/x-c++src'})[lang]||'javascript';}
+        // ASP / ASP.NET : modes "htmlembedded" (VBScript classique ou C# pour .NET), avec repli sur HTML si le mode n'est pas chargé
+        (function registerAspModes(){
+            if(typeof CodeMirror==='undefined'||!CodeMirror.defineMIME||!CodeMirror.modes||!CodeMirror.modes.htmlembedded)return;
+            if(CodeMirror.mimeModes&&CodeMirror.mimeModes['text/vbscript'])CodeMirror.defineMIME('application/x-asp-vbs',{name:'htmlembedded',scriptingModeSpec:'text/vbscript'});
+        })();
+        function codeMirrorMode(lang,text){
+            if(lang==='asp'){
+                const mm=(typeof CodeMirror!=='undefined'&&CodeMirror.mimeModes)||{};
+                const t=String(text||'');
+                const net=/<%@\s*(?:Page|Control|Master|Application|WebHandler|Register|Import|Assembly)\b|runat\s*=\s*["']server|<%#|<%\$/i.test(t)&&!/Language\s*=\s*["']VB/i.test(t);
+                if(!net&&mm['application/x-asp-vbs'])return 'application/x-asp-vbs';
+                if(mm['application/x-aspx'])return 'application/x-aspx';
+                return 'htmlmixed';
+            }
+            return ({html:'htmlmixed',css:'css',js:'javascript',python:'python',md:'markdown',php:'application/x-httpd-php',c:'text/x-csrc',cpp:'text/x-c++src',sql:'text/x-sql',json:'application/json',xml:'application/xml'})[lang]||'javascript';
+        }
         function getEditorValue(side){const cm=side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;return cm?cm.getValue():getCodeInput(side);}
         function getSideLanguage(side){return state.codeMerge.language==='auto'?detectCodeLanguage(getCodeName(side),getEditorValue(side)):state.codeMerge.language;}
         function getActiveCodeLanguage(){return getSideLanguage('A');}
@@ -1522,7 +1850,7 @@ function recomputeAndRender() {
         function buildCmOptions(side){
             const useTabs=!!state.codeMerge.useTabs&&Number(state.codeMerge.indentSize)!==0;
             const hasFold=!!(typeof CodeMirror!=='undefined'&&CodeMirror.fold&&CodeMirror.fold.combine&&CodeMirror.fold.xml&&CodeMirror.fold.brace);
-            const opts={mode:codeMirrorMode(getSideLanguage(side)),lineNumbers:true,lineWrapping:shouldWrapCodeOnDevice(),...cmIndentOpts(),
+            const opts={mode:codeMirrorMode(getSideLanguage(side),getEditorValue(side)),lineNumbers:true,lineWrapping:shouldWrapCodeOnDevice(),...cmIndentOpts(),
                 matchBrackets:true,autoCloseBrackets:true,autoCloseTags:true,matchTags:{bothTags:true},styleActiveLine:true,theme:'material-darker',
                 extraKeys:{
                     'Ctrl-Space':'autocomplete','Cmd-Space':'autocomplete',
@@ -1545,7 +1873,7 @@ function recomputeAndRender() {
                 const prev=document.getElementById('codeOutput'+side);if(prev)prev.value=v;
                 clearTimeout(cm.__langTimer);
                 cm.__langTimer=setTimeout(()=>{
-                    if(state.codeMerge.language==='auto'){const mm=codeMirrorMode(getSideLanguage(side));if(cm.getOption('mode')!==mm)cm.setOption('mode',mm);}
+                    if(state.codeMerge.language==='auto'){const mm=codeMirrorMode(getSideLanguage(side),cm.getValue());if(cm.getOption('mode')!==mm)cm.setOption('mode',mm);}
                     updateCodeStatus(side);
                 },300);
                 scheduleWorkspaceAutosave();
@@ -1727,6 +2055,16 @@ function recomputeAndRender() {
             const src=side==='A'?state.sourceA:state.sourceB,osrc=other==='A'?state.sourceA:state.sourceB;
             const lang=getSideLanguage(side),code=getEditorValue(side);
             if(!code.trim())return {error:'Éditeur '+side+' vide.'};
+            if(lang==='xml'||lang==='json'||lang==='sql'||lang==='asp'){
+                if(lang==='sql'||lang==='asp')return {error:'Aperçu navigateur indisponible pour SQL / ASP (exécution côté serveur ou base de données nécessaire). Utilisez Formater, Copier ou Télécharger.'};
+                const notes=[];
+                try{
+                    if(lang==='json'){JSON.parse(code);notes.push('JSON valide');}
+                    else{const d=new DOMParser().parseFromString(code,'application/xml');const pe=d.querySelector('parsererror');notes.push(pe?'XML invalide : '+pe.textContent.replace(/\s+/g,' ').slice(0,120):'XML bien formé');}
+                }catch(e){notes.push((lang==='json'?'JSON invalide : ':'XML non vérifiable : ')+e.message);}
+                const page='<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><title>Aperçu '+lang.toUpperCase()+'</title><meta name="color-scheme" content="light dark"><style>body{margin:0;padding:16px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre{margin:0;white-space:pre-wrap;word-break:break-word}</style></head><body><pre>'+escapeHtml(code)+'</pre></body></html>';
+                return {html:page,notes};
+            }
             const safe=(t,tag)=>t.replace(new RegExp('</'+tag,'gi'),'<\\/'+tag);
             const notes=[];let html=null,ctxFiles=src.files||{},companions=[];
             const otherOk=l=>getEditorValue(other).trim()&&getSideLanguage(other)===l;
@@ -2006,7 +2344,7 @@ Exporter A
     Importez ou collez du code dans Source A ou B
   </p>
   <p class="text-xs mt-1">
-    HTML, CSS, JavaScript, Python, Markdown, PHP, C et C++
+    HTML, CSS, JavaScript, Python, Markdown, PHP, C, C++, SQL, JSON, ASP et XML
   </p>
 </div>
 `;return;}
