@@ -68,6 +68,8 @@
     #workspaceContainer[data-source-filter="A"] [data-editor-source="B"],#workspaceContainer[data-source-filter="B"] [data-editor-source="A"]{display:none!important}
     #sourcesGridContainer[data-source-panel-filter="A"] #dropZoneB,#sourcesGridContainer[data-source-panel-filter="B"] #dropZoneA{display:none!important}
     .nexus-search-dot{display:block;width:6px;height:6px;margin:6px auto 0;border-radius:999px;background:#ffb800;box-shadow:0 0 7px rgba(255,184,0,.8)}
+    .CodeMirror .code-search-current{background:#ff4d00!important;color:#fff!important;border-radius:2px;box-shadow:0 0 0 1px #ff4d00}
+    .nexus-search-dot.is-current{width:8px;height:8px;margin-top:5px;background:#ff4d00;box-shadow:0 0 0 1px #fff,0 0 5px rgba(255,77,0,.8)}
     .CodeMirror, .CodeMirror *{-webkit-tap-highlight-color:transparent}
     .CodeMirror textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
     @media (max-width:640px){
@@ -748,7 +750,7 @@ ${escapeHtml(message)}
         let historyCaptureLock = false;
         let lastFocusedCodeEditor = 'A';
         function snapshotAppState(){
-            return JSON.stringify(state, (key, value) => (key === 'editorA' || key === 'editorB') ? undefined : value);
+            return JSON.stringify(state, (key, value) => (key === 'editorA' || key === 'editorB') ? undefined : (key === 'searchState' ? { query: '', matches: [], current: -1 } : value));
         }
         function captureAppHistory(){
             if(historyCaptureLock) return;
@@ -796,6 +798,7 @@ ${escapeHtml(message)}
         }, true);
         document.addEventListener('keydown', e=>{
             if(e.target.closest('[data-history-control], .CodeMirror')) return;
+            if(e.target.id==='codeFindInput'||e.target.id==='codeReplaceInput') return;
             if(e.ctrlKey || e.metaKey || e.altKey) return;
             if((e.target.matches('input,textarea,[contenteditable="true"]')) && !['Tab','Shift','Control','Alt','Meta'].includes(e.key)) captureAppHistory();
         }, true);
@@ -1893,31 +1896,64 @@ function recomputeAndRender() {
         }
         function clearSearchIndicators(cm){
             if(!cm)return;
-            (cm.__searchMarkers||[]).forEach(m=>m.clear());
-            cm.__searchMarkers=[];
-            for(let line=0;line<cm.lineCount();line++) cm.setGutterMarker(line,'nexus-search-gutter',null);
+            if(cm.__searchCurrent){cm.__searchCurrent.clear();cm.__searchCurrent=null;}
+            cm.__searchCurDot=null;
+            const marks=cm.__searchMarkers||[],lines=cm.__searchGutterLines||[];
+            if(marks.length||lines.length){
+                cm.operation(()=>{
+                    marks.forEach(m=>m.clear());
+                    lines.forEach(h=>cm.setGutterMarker(h,'nexus-search-gutter',null));
+                });
+            }
+            cm.__searchMarkers=[];cm.__searchGutterLines=[];
         }
-        function updateSearchIndicators(q){
-            const query=String(q||'').trim();
+        // Cache (texte en minuscules + début de chaque ligne), recalculé seulement si le contenu a changé.
+        function getSearchIndex(cm){
+            const gen=cm.changeGeneration();
+            if(cm.__searchIdx&&cm.__searchIdx.gen===gen)return cm.__searchIdx;
+            const lower=cm.getValue().toLowerCase(),starts=[0];
+            for(let i=lower.indexOf('\n');i!==-1;i=lower.indexOf('\n',i+1))starts.push(i+1);
+            return (cm.__searchIdx={gen,lower,starts});
+        }
+        function lineOfIndex(starts,idx){
+            let lo=0,hi=starts.length-1;
+            while(lo<hi){const mid=(lo+hi+1)>>1;if(starts[mid]<=idx)lo=mid;else hi=mid-1;}
+            return lo;
+        }
+        const SEARCH_MAX_MATCHES=20000,SEARCH_MAX_MARKS=1500;
+        // Une seule passe : calcule les occurrences ET pose les surlignages.
+        function runSearchPass(q){
+            const query=String(q||'').trim(),needle=query.toLowerCase();
             const filter=state.codeMerge.sourceFilter||'A';
+            const sides=filter==='A+B'?['A','B']:[filter];
+            const matches=[];
             ['A','B'].forEach(side=>{
                 const cm=side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;
                 if(!cm)return;
                 clearSearchIndicators(cm);
-                if(!query || (filter!=='A+B' && filter!==side))return;
-                const text=cm.getValue(),lower=text.toLowerCase(),needle=query.toLowerCase();
-                let from=0;
-                while((from=lower.indexOf(needle,from))!==-1){
-                    const line=cm.posFromIndex(from).line;
-                    if(!cm.__searchMarkers.some(m=>m.__nexusLine===line)){
-                        const dot=document.createElement('span');dot.className='nexus-search-dot';dot.title='Résultat de recherche';
-                        cm.setGutterMarker(line,'nexus-search-gutter',dot);
+                if(!query||!sides.includes(side))return;
+                const idx=getSearchIndex(cm),lower=idx.lower,starts=idx.starts;
+                const marks=[],gutter=[];
+                let from=0,count=0,lastLine=-1;
+                cm.operation(()=>{
+                    while(count<SEARCH_MAX_MATCHES&&(from=lower.indexOf(needle,from))!==-1){
+                        const line=lineOfIndex(starts,from);
+                        matches.push({side,index:from,line,from,to:from+query.length});
+                        if(count<SEARCH_MAX_MARKS){
+                            if(line!==lastLine){
+                                const dot=document.createElement('span');dot.className='nexus-search-dot';dot.title='Résultat de recherche';
+                                cm.setGutterMarker(line,'nexus-search-gutter',dot);
+                                gutter.push(cm.getLineHandle(line));lastLine=line;
+                            }
+                            const ch=from-starts[line];
+                            marks.push(cm.markText({line,ch},{line,ch:ch+query.length},{className:'code-search-hit',clearOnEnter:false}));
+                        }
+                        count++;from+=Math.max(1,query.length);
                     }
-                    const marker=cm.markText(cm.posFromIndex(from),cm.posFromIndex(from+query.length),{className:'code-search-hit'});
-                    marker.__nexusLine=line;cm.__searchMarkers.push(marker);
-                    from+=Math.max(1,query.length);
-                }
+                });
+                cm.__searchMarkers=marks;cm.__searchGutterLines=gutter;
             });
+            return matches;
         }
         function setSourceFilter(value){
             state.codeMerge.sourceFilter=value==='B'?'B':value==='A+B'?'A+B':'A';
@@ -1932,23 +1968,7 @@ function recomputeAndRender() {
             ['A','B'].forEach(side=>{const cm=side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;if(!cm)return;const text=cm.getValue();const escaped=find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(escaped,'g');count+=(text.match(re)||[]).length;cm.setValue(text.replace(re,repl));});
             showToast(`${count} occurrence(s) remplacée(s).`,'success');
         }
-        function getSearchMatches(q){
-            const query=String(q||'').trim();
-            if(!query)return [];
-            const filter=state.codeMerge.sourceFilter||'A';
-            const sides=filter==='A+B'?['A','B']:[filter];
-            const matches=[];
-            sides.forEach(side=>{
-                const cm=side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;if(!cm)return;
-                const text=cm.getValue(),lower=text.toLowerCase(),needle=query.toLowerCase();
-                let from=0;
-                while((from=lower.indexOf(needle,from))!==-1){
-                    matches.push({side,index:from,line:cm.posFromIndex(from).line,from,to:from+query.length});
-                    from+=Math.max(1,query.length);
-                }
-            });
-            return matches;
-        }
+        function getSearchMatches(q){return runSearchPass(q);}
         function updateSearchUi(){
             const info=document.getElementById('codeSearchCount');
             const prev=document.getElementById('codeSearchPrev'),next=document.getElementById('codeSearchNext');
@@ -1960,22 +1980,46 @@ function recomputeAndRender() {
             const st=state.codeMerge.searchState;if(!st.matches.length)return;
             st.current=(index+st.matches.length)%st.matches.length;
             const m=st.matches[st.current],cm=m.side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;if(!cm)return;
-            if(focusEditor)cm.focus();cm.setSelection(cm.posFromIndex(m.from),cm.posFromIndex(m.to));
-            cm.scrollIntoView({from:cm.posFromIndex(m.from),to:cm.posFromIndex(m.to)},120);
+            // Retire l'ancien repère « courant » (sur A et B)
+            [state.codeMerge.editorA,state.codeMerge.editorB].forEach(e=>{
+                if(!e)return;
+                if(e.__searchCurrent){e.__searchCurrent.clear();e.__searchCurrent=null;}
+                if(e.__searchCurDot){e.__searchCurDot.classList.remove('is-current');e.__searchCurDot=null;}
+            });
+            const a=cm.posFromIndex(m.from),b=cm.posFromIndex(m.to);
+            cm.operation(()=>{
+                cm.__searchCurrent=cm.markText(a,b,{className:'code-search-current'});
+                const info=cm.lineInfo(a.line),dot=info&&info.gutterMarkers&&info.gutterMarkers['nexus-search-gutter'];
+                if(dot){dot.classList.add('is-current');cm.__searchCurDot=dot;}
+            });
+            if(focusEditor)cm.focus();
+            cm.setSelection(a,b);
+            const h=cm.getScrollInfo().clientHeight;
+            cm.scrollIntoView({from:a,to:b},Math.max(80,Math.round(h/2)-20)); // centre l'occurrence à l'écran
             updateSearchUi();
         }
+        let _codeSearchTimer=null;
+        function searchCodeDebounced(){
+            clearTimeout(_codeSearchTimer);
+            _codeSearchTimer=setTimeout(()=>searchCodeOnly({silent:true}),180);
+        }
         function navigateSearch(delta){
-            const q=document.getElementById('codeFindInput')?.value||'';
-            if(!q.trim())return;
-            if(state.codeMerge.searchState.query!==q.trim()) searchCodeOnly();
+            clearTimeout(_codeSearchTimer);
+            const q=(document.getElementById('codeFindInput')?.value||'').trim();
+            if(!q)return;
+            if(state.codeMerge.searchState.query!==q) searchCodeOnly();
             else if(state.codeMerge.searchState.matches.length) selectSearchMatch(state.codeMerge.searchState.current+delta);
         }
-        function searchCodeOnly(){
+        function searchCodeOnly(opts){
+            clearTimeout(_codeSearchTimer);
+            const silent=!!(opts&&opts.silent);
             const q=(document.getElementById('codeFindInput')?.value||'').trim();
-            updateSearchIndicators(q);
-            state.codeMerge.searchState={query:q,matches:getSearchMatches(q),current:-1};
-            if(!q){updateSearchUi();return;}
-            if(!state.codeMerge.searchState.matches.length){updateSearchUi();showToast('Aucune occurrence trouvée.','warn');return;}
+            state.codeMerge.searchState={query:q,matches:runSearchPass(q),current:-1};
+            if(!q||!state.codeMerge.searchState.matches.length){
+                updateSearchUi();
+                if(q&&!silent)showToast('Aucune occurrence trouvée.','warn');
+                return;
+            }
             selectSearchMatch(0,false);
         }
         function toggleCodePipeline(){state.codeMerge.pipelineOpen=!state.codeMerge.pipelineOpen;renderCodeWorkspace();}
@@ -2302,7 +2346,7 @@ function recomputeAndRender() {
   <span>🔎 Recherche / Remplacement</span><span id="codeSearchMobileChevron">⌄</span>
 </button>
 <div id="codeSearchSection" class="flex flex-wrap items-center gap-2 mt-2">
-  <input id="codeFindInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="updateSearchIndicators(this.value);state.codeMerge.searchState.query='';searchCodeOnly()" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" onkeypress="event.stopPropagation()" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" placeholder="Rechercher…" class="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-[#0e111d] border border-slate-300 dark:border-[#232946] w-40">
+  <input id="codeFindInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="searchCodeDebounced()" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" onkeypress="event.stopPropagation()" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" placeholder="Rechercher…" class="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-[#0e111d] border border-slate-300 dark:border-[#232946] w-40">
   <span id="codeSearchCount" class="min-w-[48px] text-center text-xs font-mono font-bold text-cyan-700 dark:text-[#00f3ff]">0/0</span>
   <button id="codeSearchPrev" onclick="navigateSearch(-1)" disabled class="px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-[#15192b] disabled:opacity-40" title="Occurrence précédente">↑</button>
   <button id="codeSearchNext" onclick="navigateSearch(1)" disabled class="px-2 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-[#15192b] disabled:opacity-40" title="Occurrence suivante">↓</button>
@@ -2612,7 +2656,7 @@ window.addEventListener('DOMContentLoaded', () => {
     addEventListener('scroll',stuck,{passive:true});
     document.addEventListener('keydown',e=>{
         if(e.ctrlKey&&e.shiftKey&&e.code==='KeyF'){const i=tb.querySelector('input[type=text],input:not([type]),input[type=search]');if(i){e.preventDefault();i.focus();if(i.select)i.select();}}
-        else if(e.key==='Enter'&&e.target&&e.target.id==='codeFindInput'){e.preventDefault();searchCodeOnly();}
+        else if(e.key==='Enter'&&e.target&&e.target.id==='codeFindInput'){e.preventDefault();navigateSearch(e.shiftKey?-1:1);}
     });
     const hd2=document.querySelector('header');
     if(hd2){const f=()=>hd2.classList.toggle('is-scrolled',window.scrollY>8);window.addEventListener('scroll',f,{passive:true});f();}
