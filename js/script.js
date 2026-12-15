@@ -313,11 +313,9 @@ function switchDevTab(tabName) {
 
     if (!contentAptitudes || !contentOutils) return;
 
-    // Détermination de l'élément cible et de l'élément source
     const targetContent = tabName === 'aptitudes' ? contentAptitudes : contentOutils;
-    const activeContent = tabName === 'aptitudes' ? contentOutils : contentOutils === targetContent ? contentAptitudes : contentAptitudes; // Ajustement logique
+    const activeContent = tabName === 'aptitudes' ? contentOutils : contentAptitudes;
 
-    // Gestion des classes actives sur les boutons
     if (tabName === 'aptitudes') {
         btnAptitudes.classList.add('active');
         btnOutils.classList.remove('active');
@@ -326,7 +324,6 @@ function switchDevTab(tabName) {
         btnAptitudes.classList.remove('active');
     }
 
-    // Animation smooth de transition
     if (activeContent.style.display !== 'none') {
         activeContent.style.opacity = '1';
         activeContent.style.transition = 'opacity 0.25s ease';
@@ -337,7 +334,6 @@ function switchDevTab(tabName) {
             targetContent.style.opacity = '0';
             targetContent.style.display = 'block';
             
-            // Force le reflow pour relancer l'animation d'apparition
             void targetContent.offsetWidth;
             
             targetContent.style.transition = 'opacity 0.3s ease';
@@ -354,3 +350,17 @@ function switchDevTab(tabName) {
         }, 10);
     }
 }
+
+// ==========================================================================
+// CONFIRMATION AVANT TÉLÉCHARGEMENT
+// ==========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("a[data-confirm]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+            const message = link.getAttribute("data-confirm") || "Confirmer le téléchargement ?";
+            if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+});
