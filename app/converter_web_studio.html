@@ -428,12 +428,68 @@ h1{font-size:22px;letter-spacing:-.01em}.head h2{font-size:26px}.wh h3{font-size
 .slw{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),opacity .25s ease,visibility 0s linear .38s}.slw.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}.slw>.sli{overflow:hidden;min-height:0}.slw .sl{animation:none!important}.slw .sl button{animation:none}.slw.open .sl button{animation:slideIn .3s both;animation-delay:calc(var(--i,0)*32ms)}
 @media (prefers-reduced-motion:reduce){.slw,.nb .chev{transition:none}.slw.open .sl button{animation:none}}
 </style>
+
+<style id="crisp-background">
+/* Fond net et lisible, adapté aux thèmes clair et sombre */
+body{
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(135deg,color-mix(in srgb,var(--cy) 7%,var(--bg)) 0%,transparent 34%),
+    linear-gradient(315deg,color-mix(in srgb,var(--mg) 6%,var(--bg)) 0%,transparent 30%);
+  background-attachment:fixed;
+  background-repeat:no-repeat, no-repeat;
+  transition:background-color .25s,color .25s;
+}
+/* Suppression du grain flou/noisy et des effets de verre */
+body::before{display:none!important}
+/* Effet verre translucide sur l'en-tête (desktop et mobile) et la navigation mobile */
+header{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border-bottom:1px solid var(--line)}
+.bnav{background:color-mix(in srgb,var(--panel) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+html.dark body{background-color:var(--bg)}
+html:not(.dark) body{background-color:var(--bg)}
+/* Contrôle compact de la taille des tuiles sur mobile */
+#sizebtn{display:none;font-size:19px;line-height:1}
+.size-pop{width:190px;right:58px}
+.size-pop .cols button{min-height:38px}
+.size-pop .cols button.on{border-color:var(--cy);color:var(--cy);background:color-mix(in srgb,var(--cy) 10%,var(--panel))}
+@media(max-width:900px){
+  header{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.6)!important;backdrop-filter:blur(16px) saturate(1.6)!important}
+  .bnav{background:color-mix(in srgb,var(--panel) 76%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important}
+  #sizebtn{display:grid;order:3}
+  #filt{order:2}#theme{order:4}header .search{order:5;flex:1 1 100%;width:100%}
+}
+</style>
+
+
+<style id="mobile-header-layout-fix">
+/* Mobile : conserver une largeur réelle au logo, au titre et aux commandes */
+@media(max-width:900px){
+  header .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:9px;row-gap:9px}
+  header .brand{grid-column:1;grid-row:1;display:flex;flex:0 1 auto;width:100%;min-width:0;align-items:center;gap:9px}
+  header .brand>.logo{width:40px;height:40px;min-width:40px;flex:0 0 40px}
+  header .brand>div:last-child{min-width:0;flex:1 1 auto}
+  header .brand h1{display:block;max-width:100%;font-size:clamp(15px,4.5vw,18px);line-height:1.15;letter-spacing:-.025em;overflow-wrap:normal}
+  header .brand .pill,header .brand .sub{display:none}
+  header .tools-r{grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+  header .tools-r>.sq{width:38px;height:38px;min-width:38px;flex:0 0 38px;padding:7px}
+  header .search{grid-column:1/-1;grid-row:2;display:block;width:100%;min-width:0;flex:none}
+  header .search input{width:100%;min-width:0}
+}
+@media(max-width:360px){
+  header .bar{column-gap:6px}
+  header .brand{gap:7px}
+  header .brand>.logo{width:36px;height:36px;min-width:36px;flex-basis:36px}
+  header .tools-r{gap:4px}
+  header .tools-r>.sq{width:35px;height:35px;min-width:35px;flex-basis:35px}
+  header .brand h1{font-size:15px}
+}
+</style>
 </head><body>
 <header><div class="bar">
 <div class="brand" id="home" role="link" tabindex="0" aria-label="Retour à l’accueil"><div class="logo"><div id="logo"></div></div><div><h1>Converter Web Studio</h1><span class="pill">Fichiers 100 % locaux</span><p class="sub">Converter web universel : PDF, images, icônes & documents</p></div></div>
-<div class="tools-r"><label class="search"><span id="sico"></span><input id="search" type="search" placeholder="Rechercher un outil…" aria-label="Rechercher un outil"></label><button class="sq" id="filt" aria-label="Filtres et disposition" aria-haspopup="true"></button><button class="sq" id="theme" aria-label="Changer le thème (sombre / clair)" title="Thème sombre / clair"><span id="sun"></span><span id="moon"></span></button></div>
+<div class="tools-r"><label class="search"><span id="sico"></span><input id="search" type="search" placeholder="Rechercher un outil…" aria-label="Rechercher un outil"></label><button class="sq" id="filt" aria-label="Filtres" aria-haspopup="true"></button><button class="sq" id="sizebtn" aria-label="Taille des tuiles" title="Taille des tuiles" aria-haspopup="true" aria-expanded="false"><svg class="i size-grid-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg></button><button class="sq" id="theme" aria-label="Changer le thème (sombre / clair)" title="Thème sombre / clair"><span id="sun"></span><span id="moon"></span></button></div>
 </div></header>
-<div class="fp pop" id="fpop"></div><div class="shell"><aside class="side" id="side"><nav id="nav" aria-label="Catégories et outils"></nav><div class="fp" id="sfilt"></div></aside><main>
+<div class="fp pop" id="fpop"></div><div class="fp pop size-pop" id="sizepop" aria-label="Taille des tuiles"><b>Taille des tuiles</b><div class="cols"><button data-cols="1" aria-label="1 colonne">1</button><button data-cols="2" aria-label="2 colonnes">2</button><button data-cols="3" aria-label="3 colonnes">3</button><button data-cols="4" aria-label="4 colonnes">4</button></div></div><div class="shell"><aside class="side" id="side"><nav id="nav" aria-label="Catégories et outils"></nav><div class="fp" id="sfilt"></div></aside><main>
 <section class="catalog" id="catalog">
 
 <div class="head"><div><h2 id="heading"></h2><p id="count"></p></div></div>
@@ -477,8 +533,8 @@ const TYL={pdf:'PDF',img:'Image',word:'Word',excel:'Excel',ppt:'PowerPoint',audi
 const TYC={pdf:'var(--c-pdf)',img:'var(--c-images)',audio:'var(--c-media)',video:'var(--c-media)',word:'var(--t-word)',excel:'var(--t-excel)',ppt:'var(--t-ppt)',html:'var(--t-html)',qrcode:'var(--c-images)',cad:'var(--c-office)'};
 const AL={conv:'Convertir',comp:'Compresser',edit:'Éditer',ext:'Extraire',org:'Organiser',sec:'Sécuriser',fix:'Réparer',view:'Visualiser'},AO={merge:'org',split:'org',organize:'org',compress:'comp',imgcomp:'comp',imgresize:'comp',imgup:'edit',rotate:'edit',watermark:'edit',pagenum:'edit',crop:'edit',edit:'edit',sign:'edit',forms:'edit',imgcrop:'edit',imgrot:'edit',imgwm:'edit',imgbg:'edit',ocr:'ext',ocrpdf:'ext',markdown:'ext',extract:'ext',urlmedia:'ext',recscreen:'ext',cadview:'view',audiocut:'edit',protect:'sec',unlock:'sec',redact:'sec',repair:'fix'},act=t=>AO[t.id]||'conv';
 const chip=(a,k,l,on,st)=>`<button class="chip${on?' on':''}" ${a}="${k}"${st?` style="--k:${st}"`:''}>${l}</button>`;
-const fhtml=c=>'<b>Raccourcis</b><div class="chips">'+chip('data-sc','fav','★ Favoris',SC==='fav','#f5b301')+chip('data-sc','rec','🕘 Récents',SC==='rec','#f5b301')+'</div><b>Je dépose un fichier…</b><div class="chips">'+Object.keys(TYL).map(k=>chip('data-ft',k,TYL[k],FT.includes(k),TYC[k])).join('')+'</div><b>Je veux…</b><div class="chips">'+Object.keys(AL).map(k=>chip('data-fa',k,AL[k],FA.includes(k))).join('')+'</div>'+(FT.length||FA.length||SC?'<button class="chip clr" data-clr="1">✕ Tout afficher</button>':'')+(c?`<b>Colonnes</b><div class="cols">${[1,2,3,4].map(n=>`<button data-cols="${n}" class="${n===COLS?'on':''}" aria-label="${n} colonne(s)">${n}</button>`).join('')}</div>`:'');
-function fdraw(){$('#fpop').innerHTML=fhtml(1);$('#sfilt').innerHTML=fhtml(0);const g=$('#grid');g.dataset.c=COLS;g.style.setProperty('--cols',COLS);$('#filt').innerHTML=svg('filter');$('#filt').classList.toggle('on',FT.length>0||FA.length>0||!!SC)}
+const fhtml=c=>'<b>Raccourcis</b><div class="chips">'+chip('data-sc','fav','★ Favoris',SC==='fav','#f5b301')+chip('data-sc','rec','🕘 Récents',SC==='rec','#f5b301')+'</div><b>Je dépose un fichier…</b><div class="chips">'+Object.keys(TYL).map(k=>chip('data-ft',k,TYL[k],FT.includes(k),TYC[k])).join('')+'</div><b>Je veux…</b><div class="chips">'+Object.keys(AL).map(k=>chip('data-fa',k,AL[k],FA.includes(k))).join('')+'</div>'+(FT.length||FA.length||SC?'<button class="chip clr" data-clr="1">✕ Tout afficher</button>':'');
+function fdraw(){$('#fpop').innerHTML=fhtml(1);$('#sfilt').innerHTML=fhtml(0);$('#sizepop').querySelectorAll('[data-cols]').forEach(b=>b.classList.toggle('on',+b.dataset.cols===COLS));const g=$('#grid');g.dataset.c=COLS;g.style.setProperty('--cols',COLS);$('#filt').innerHTML=svg('filter');$('#filt').classList.toggle('on',FT.length>0||FA.length>0||!!SC)}
 function render(){const q=$('#search').value.toLowerCase().trim(),l=T.filter(t=>(!FT.length||FT.includes(ty(t)))&&(!FA.length||FA.includes(act(t)))&&(SC!=='fav'||FAV.includes(t.id))&&(SC!=='rec'||REC.includes(t.id))&&(cat==='all'||t.cat===cat)&&(t.name+' '+t.desc).toLowerCase().includes(q));$('#grid').innerHTML=l.map(t=>`<button class="tool ${t.cat} ${t.st==='soon'?'soon':''}" data-id="${t.id}"><span class="tag t-${t.st}">${S[t.st]}</span><span class="ic">${svg(t.id)}</span><b>${t.name}</b><small>${t.desc}</small><span class="fav${FAV.includes(t.id)?' on':''}" data-fav="${t.id}" role="button" tabindex="0" aria-label="Ajouter aux favoris">${FAV.includes(t.id)?'★':'☆'}</span></button>`).join('')||'<p class="sub">Aucun outil ne correspond à cette recherche.</p>';if(SC==='rec')l.sort((a,b)=>REC.indexOf(a.id)-REC.indexOf(b.id));$('#count').textContent=l.length+' outil(s)'}
 const ACC={cadview:'.dwg,.dxf,.dwt,.dws',img:'image/*',imgedit:'image/*',ico:'image/*',jpgpdf:'image/*',icoimg:'.ico,image/x-icon,image/vnd.microsoft.icon',htmlpdf:'.html,.htm',avif:'.avif,image/avif',tiff:'.tif,.tiff,image/tiff,image/*',ocr:'image/*',lens:'image/*',audiocut:'audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus',imgcomp:'image/*',imgresize:'image/*',imgup:'image/*',imgcrop:'image/*',imgrot:'image/*',imgwm:'image/*',imgbg:'image/*',video:'video/*',psd:'.psd,image/vnd.adobe.photoshop',raw:'.cr2,.cr3,.nef,.nrw,.arw,.dng,.raf,.orf,.rw2,.pef,.srw',wordpdf:'.docx',excelpdf:'.xlsx,.xls,.xlsm,.csv,.ods,.fods',pptpdf:'.pptx',heic:'.heic,.heif,image/heic,image/heif',gif:'.gif,.webp,image/gif,image/webp',audio:'audio/*',extract:'video/*,audio/*'},SINGLE=['cadview','htmlpdf','gif','audio','extract','psd','video'],EDT=['crop','rotate','organize','split','edit','watermark','pagenum','imgcrop','imgedit','sign','redact','forms','audiocut'];let G=[],PJ=null,cp=0,CB=[],CPOS=null,RD=[],SG=[],FC=[],SIG=null,ICO_INDEX=0,WMIMG=null,WMIMGFILE=null,WM_REFRESH=null;const IMGP=['imgwm','imgrot','imgbg','imgup'];const IMG_PARAM=['imgcomp','imgresize'];const BATCH=['imgup','ico','img','icoimg','avif','heic','tiff','markdown','pdfword','pdfppt','pdfexcel','wordpdf','excelpdf','pptpdf','ocrpdf','protect','unlock','repair'],OUTM=BATCH.concat(['imgcomp','imgresize','imgrot','imgwm','imgbg']),OM='<label>Si plusieurs fichiers<select id="outm"><option value="zip">Archive ZIP</option><option value="sep">Fichiers séparés</option></select></label>';let BAT=0,BATI=0,BG=null,BGoff=null,BGT=0;
 const HINT={compress:'Cette optimisation réécrit la structure du PDF ; elle ne réencode pas les images, le gain peut être nul.',crop:'Déplacez le cadre ou tirez sur les coins, puis exportez. Case cochée : même cadre pour toutes les pages.',rotate:'Pivotez chaque page avec ↺ ↻ ou toutes d’un coup, puis exportez.',organize:'Réordonnez avec ◀ ▶, pivotez ou supprimez (✕) les pages, puis exportez.',split:'Cliquez sur les pages à extraire, puis exportez (mode « chaque page » : ZIP).',merge:'Ajoutez plusieurs PDF et réordonnez-les avec ↑ ↓.',htmlpdf:'Les scripts de la page sont retirés par sécurité. Le fichier s’ouvre dans un nouvel onglet : Imprimer → Enregistrer au format PDF.',ico:'Tailles générées : 16, 24, 32, 48, 64, 128 et 256 px (image centrée, sans déformation).'};
@@ -1632,8 +1688,71 @@ const hh=()=>document.documentElement.style.setProperty('--hh',$('header').offse
 try{if(localStorage.getItem('convertisseur_theme')==='light')document.documentElement.classList.remove('dark')}catch(_){}
 $('#theme').onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('convertisseur_theme',d?'dark':'light')}catch(_){}};
 
-document.addEventListener('click',e=>{const c=e.target.closest('[data-cols]'),p=$('#fpop');if(c){COLS=+c.dataset.cols;fsave();fdraw();return}const tg=e.target.closest('[data-ft],[data-fa],[data-sc],[data-clr]');if(tg){const d=tg.dataset,tg2=(A,k)=>A.includes(k)?A.filter(x=>x!==k):[...A,k];if(d.clr){FT=[];FA=[];SC=''}else if(d.ft)FT=tg2(FT,d.ft);else if(d.fa)FA=tg2(FA,d.fa);else if(d.sc)SC=SC===d.sc?'':d.sc;fsave();fdraw();render();return}if(e.target.closest('#filt'))p.classList.toggle('open');else if(!e.target.closest('#fpop'))p.classList.remove('open');$('#filt').classList.toggle('open',p.classList.contains('open'))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#fpop').classList.remove('open');$('#filt').classList.remove('open')}});const home=()=>{recCleanup();cat='all';$('#heading').textContent='';$('#search').value='';$('#work').classList.remove('show');$('#catalog').classList.remove('hide');render();side();scrollTo({top:0,behavior:'smooth'})};$('#home').onclick=home;$('#home').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cols]'),p=$('#fpop'),sp=$('#sizepop');if(c){COLS=+c.dataset.cols;fsave();fdraw();sp.classList.remove('open');$('#sizebtn').classList.remove('open');$('#sizebtn').setAttribute('aria-expanded','false');return}if(e.target.closest('#sizebtn')){sp.classList.toggle('open');$('#sizebtn').classList.toggle('open',sp.classList.contains('open'));$('#sizebtn').setAttribute('aria-expanded',sp.classList.contains('open'));p.classList.remove('open');$('#filt').classList.remove('open');return}const tg=e.target.closest('[data-ft],[data-fa],[data-sc],[data-clr]');if(tg){const d=tg.dataset,tg2=(A,k)=>A.includes(k)?A.filter(x=>x!==k):[...A,k];if(d.clr){FT=[];FA=[];SC=''}else if(d.ft)FT=tg2(FT,d.ft);else if(d.fa)FA=tg2(FA,d.fa);else if(d.sc)SC=SC===d.sc?'':d.sc;fsave();fdraw();render();return}if(e.target.closest('#filt'))p.classList.toggle('open');else if(!e.target.closest('#fpop'))p.classList.remove('open');if(!e.target.closest('#sizepop')&&!e.target.closest('#sizebtn')){$('#sizepop').classList.remove('open');$('#sizebtn').classList.remove('open');$('#sizebtn').setAttribute('aria-expanded','false')}$('#filt').classList.toggle('open',p.classList.contains('open'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#fpop').classList.remove('open');$('#sizepop').classList.remove('open');$('#sizebtn').classList.remove('open');$('#sizebtn').setAttribute('aria-expanded','false');$('#filt').classList.remove('open')}});const home=()=>{recCleanup();cat='all';$('#heading').textContent='';$('#search').value='';$('#work').classList.remove('show');$('#catalog').classList.remove('hide');render();side();scrollTo({top:0,behavior:'smooth'})};$('#home').onclick=home;$('#home').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}};
 function fsave(){try{localStorage.setItem('pt-f',JSON.stringify({FL,COLS,FT,FA,SC}))}catch(_){}}
 fdraw();side();render()})();
-</script></body></html>
+</script>
+<style id="mobile-search-overlap-fix">
+/* Mobile : le champ de recherche occupe sa propre ligne sous le logo et les boutons. */
+@media(max-width:900px){
+  header .bar{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) repeat(3,38px) !important;
+    grid-template-rows:auto auto !important;
+    align-items:center;
+    column-gap:6px;
+    row-gap:9px;
+  }
+  header .brand{grid-column:1 !important;grid-row:1 !important;width:100%;min-width:0;max-width:100%;}
+  header .brand>.logo{flex:0 0 38px;width:38px;height:38px;min-width:38px;}
+  header .brand>div:last-child{min-width:0;flex:1 1 auto;}
+  header .brand h1{font-size:clamp(14px,4vw,17px);line-height:1.15;white-space:normal;overflow-wrap:normal;word-break:normal;}
+  header .tools-r{display:contents !important;}
+  header #filt{grid-column:2 !important;grid-row:1 !important;}
+  header #sizebtn{grid-column:3 !important;grid-row:1 !important;}
+  header #theme{grid-column:4 !important;grid-row:1 !important;}
+  header .tools-r>.sq{width:36px;height:36px;min-width:36px;max-width:36px;flex:none;padding:7px;}
+  header .search{grid-column:1/-1 !important;grid-row:2 !important;display:block;width:100%;min-width:0;max-width:100%;margin:0;}
+  header .search input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+}
+@media(max-width:360px){
+  header .bar{grid-template-columns:minmax(0,1fr) repeat(3,34px) !important;column-gap:5px;}
+  header .brand{gap:6px;}
+  header .brand>.logo{flex-basis:34px;width:34px;height:34px;min-width:34px;}
+  header .tools-r>.sq{width:34px;height:34px;min-width:34px;max-width:34px;}
+  header .brand h1{font-size:14px;}
+}
+</style>
+</body></html>
+
+<style id="mobile-header-polish">
+/* En-tête mobile : titre lisible, logo et commandes non compressés */
+@media(max-width:900px){
+  header{padding:10px 12px}
+  header .bar{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:9px}
+  header .brand{min-width:0;gap:9px;align-items:center}
+  header .brand>.logo{width:42px;height:42px;min-width:42px;flex:0 0 42px}
+  header .brand>div:last-child{min-width:0;flex:1 1 auto}
+  header .brand h1{font-size:clamp(15px,4.2vw,18px);line-height:1.2;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%;margin:0}
+  header .tools-r{display:flex;flex-wrap:nowrap;gap:6px;min-width:max-content;justify-content:flex-end}
+  header .tools-r>.sq{width:40px;height:40px;min-width:40px;flex:0 0 40px;padding:8px}
+  header .search{grid-column:1/-1;grid-row:2;width:100%;min-width:0}
+}
+@media(max-width:380px){
+  header{padding-left:9px;padding-right:9px}
+  header .bar{column-gap:7px}
+  header .brand{gap:7px}
+  header .brand>.logo{width:38px;height:38px;min-width:38px;flex-basis:38px}
+  header .brand h1{font-size:15px;letter-spacing:-.03em}
+  header .tools-r{gap:4px}
+  header .tools-r>.sq{width:36px;height:36px;min-width:36px;flex-basis:36px;padding:7px}
+}
+/* Même retour animé que le bouton Filtres */
+#sizebtn{transition:transform .2s,color .2s,border-color .2s,background .2s}
+#sizebtn:active{transform:scale(.85)}
+#sizebtn .size-grid-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#sizebtn.open .size-grid-icon{transform:rotate(90deg) scale(1.12)}
+#sizebtn.open{background:var(--panel);border-color:var(--cy);color:var(--cy)}
+@media(prefers-reduced-motion:reduce){#sizebtn,#sizebtn .size-grid-icon{transition:none!important}}
+</style>
