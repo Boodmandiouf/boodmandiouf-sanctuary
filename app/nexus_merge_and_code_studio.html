@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>
-    Nexus Merge and Code Studio — Comparateur & Fusionneur de Favoris, Fichiers & Dossiers — Editeur/Indentation Code Online
+    Nexus Merge — Comparateur & Fusionneur de Favoris, Fichiers & Dossiers — Editeur/Indentation Code Online
   </title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjMDBmM2ZmJy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjYmMxM2ZlJy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9J3VybCgjZyknLz48cmVjdCB4PSc0JyB5PSc0JyB3aWR0aD0nNTYnIGhlaWdodD0nNTYnIHJ4PScxMScgZmlsbD0nIzBlMTExZCcvPjxnIHRyYW5zZm9ybT0ndHJhbnNsYXRlKDE0IDE0KSBzY2FsZSgxLjUpJyBmaWxsPSdub25lJyBzdHJva2U9JyMwMGYzZmYnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J004IDdoMTJtMCAwbC00LTRtNCA0bC00IDRtMCA2SDRtMCAwbDQgNG0tNC00bDQtNCcvPjwvZz48L3N2Zz4=" />
   <!-- Tailwind CSS -->
@@ -81,6 +81,15 @@
     #goToTopBtn{position:fixed;right:22px;bottom:22px;z-index:9000;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,visibility .2s;pointer-events:none}
     #goToTopBtn.is-visible{opacity:.72;visibility:visible;transform:translateY(0);pointer-events:auto}
     #goToTopBtn:hover{opacity:1}
+    /* Historique par outil : boutons grisés (mais toujours présents) quand il n'y a rien à annuler / rétablir */
+    [data-history-undo][aria-disabled="true"],[data-history-redo][aria-disabled="true"]{opacity:.45}
+    /* Mini-dock Undo/Redo : visible sur mobile même quand la barre d'outils est repliée */
+    #nxHistoryDock{display:none}
+    @media (max-width:767px){
+      #nxHistoryDock{display:flex;position:fixed;left:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:8990;gap:6px;padding:5px;border-radius:14px;background:rgba(15,23,42,.9);border:1px solid rgba(0,243,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+      #nxHistoryDock button{width:38px;height:38px;border-radius:10px;font-size:18px;line-height:1;color:#e2e8f0;background:rgba(148,163,184,.16)}
+      body.nx-tools-open #nxHistoryDock,body.code-editor-fullscreen-active #nxHistoryDock{display:none}
+    }
   </style>
   <script>
     tailwind.config = {
@@ -307,7 +316,7 @@ option{background:#fff;color:#0f172a}.dark option{background:#15192b;color:#e2e8
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-600 via-purple-600 to-pink-600 dark:from-[#00f3ff] dark:via-[#bc13fe] dark:to-[#ff2a85] bg-clip-text text-transparent">
-              Nexus Merge and Code Studio
+              Nexus Merge
             </h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-[#00ff9d] border border-emerald-500/30">
             100% Local & Privé
@@ -645,7 +654,7 @@ Côte à côte (A | B)
 <script>
   /**
          * ============================================================================
-         * NEXUS MERGE AND CODE STUDIO - ARCHITECTURE LOGIQUE & MOTEURS DE FUSION
+         * NEXUS MERGE - ARCHITECTURE LOGIQUE & MOTEURS DE FUSION
          * ============================================================================
          */
 
@@ -700,6 +709,11 @@ Côte à côte (A | B)
                 entries: [], // { path, status: 'identical'|'modified'|'onlyA'|'onlyB', fileA, fileB, choice: 'A'|'B'|'none' }
                 filter: 'all',
                 detectedBookmarksCount: 0
+            },
+            // Préférences d'affichage : volontairement HORS des outils pour ne pas polluer l'historique undo/redo
+            view: {
+                diffLayout: (function(){ try { return localStorage.getItem('nexusmerge_diff_layout') || 'side'; } catch (e) { return 'side'; } })(),   // 'side' | 'stack'
+                diffHideFinal: (function(){ try { return localStorage.getItem('nexusmerge_diff_hidefinal') === '1'; } catch (e) { return false; } })()
             },
             pasteTarget: 'A'
         };
@@ -790,79 +804,249 @@ ${escapeHtml(message)}
                 .replace(/'/g, '&#039;');
         }
 
-        // Historique global des actions (hors édition caractère par caractère, gérée par CodeMirror).
-        const appUndoStack = [], appRedoStack = [];
+        // ============================================================================
+        // HISTORIQUE UNDO / REDO : un historique INDÉPENDANT par outil
+        // (Favoris, Diff, Dossiers, Code). Annuler dans un outil n'affecte jamais les autres.
+        // ============================================================================
+        const HISTORY_TOOLS = {
+            bookmarks: { key: 'bookmarksMerge', label: 'Favoris' },
+            diff:      { key: 'diffMerge',      label: 'Diff' },
+            folders:   { key: 'foldersMerge',   label: 'Dossiers' },
+            code:      { key: 'codeMerge',      label: 'Code' }
+        };
+        // Clés de l'état qui ne font pas partie des snapshots (éditeurs CodeMirror = objets vivants, plein écran = vue)
+        const HISTORY_SKIP_KEYS = { codeMerge: ['editorA', 'editorB', 'editorFullscreen'] };
+        const HISTORY_LIMIT = 60;
+        const toolHistory = {};
+        Object.keys(HISTORY_TOOLS).forEach(m => { toolHistory[m] = { undo: [], redo: [] }; });
         let historyCaptureLock = false;
         let lastFocusedCodeEditor = 'A';
-        function snapshotAppState(){
-            return JSON.stringify(state, (key, value) => (key === 'editorA' || key === 'editorB') ? undefined : value);
+        let lastTypingCapture = 0;
+
+        // Clone « léger » : copie les objets/tableaux simples, garde par référence tout le reste
+        // (File, Blob…, indispensables pour l'export ZIP) ; les chaînes sont immuables donc partagées.
+        function cloneKeep(v, skip) {
+            if (Array.isArray(v)) return v.map(x => cloneKeep(x));
+            if (v && typeof v === 'object') {
+                const proto = Object.getPrototypeOf(v);
+                if (proto !== Object.prototype && proto !== null) return v;
+                const out = {};
+                for (const k of Object.keys(v)) {
+                    if (skip && skip.indexOf(k) !== -1) continue;
+                    out[k] = cloneKeep(v[k]);
+                }
+                return out;
+            }
+            return v;
         }
-        function captureAppHistory(){
-            if(historyCaptureLock) return;
-            const snap=snapshotAppState();
-            if(appUndoStack[appUndoStack.length-1] !== snap){
-                appUndoStack.push(snap);
-                if(appUndoStack.length>80) appUndoStack.shift();
-                appRedoStack.length=0;
+        function snapEqual(a, b) {
+            if (a === b) return true;
+            if (Array.isArray(a)) {
+                if (!Array.isArray(b) || a.length !== b.length) return false;
+                for (let i = 0; i < a.length; i++) if (!snapEqual(a[i], b[i])) return false;
+                return true;
+            }
+            if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(b)) {
+                const pa = Object.getPrototypeOf(a), pb = Object.getPrototypeOf(b);
+                if ((pa !== Object.prototype && pa !== null) || (pb !== Object.prototype && pb !== null)) return false;
+                const ka = Object.keys(a), kb = Object.keys(b);
+                if (ka.length !== kb.length) return false;
+                for (const k of ka) if (!Object.prototype.hasOwnProperty.call(b, k) || !snapEqual(a[k], b[k])) return false;
+                return true;
+            }
+            return false;
+        }
+        function takeToolSnapshot(mode) {
+            const t = HISTORY_TOOLS[mode];
+            if (!t) return null;
+            return {
+                sourceA: cloneKeep(state.sourceA),
+                sourceB: cloneKeep(state.sourceB),
+                slice: cloneKeep(state[t.key], HISTORY_SKIP_KEYS[t.key])
+            };
+        }
+        function assignInto(target, src, keepKeys) {
+            const kept = {};
+            (keepKeys || []).forEach(k => { kept[k] = target[k]; });
+            Object.keys(target).forEach(k => { delete target[k]; });
+            Object.assign(target, src, kept);
+        }
+        function captureAppHistory(mode) {
+            mode = mode || state.mode;
+            if (historyCaptureLock || !toolHistory[mode]) return;
+            const h = toolHistory[mode];
+            const snap = takeToolSnapshot(mode);
+            const top = h.undo[h.undo.length - 1];
+            if (top && snapEqual(top, snap)) return;
+            h.undo.push(snap);
+            if (h.undo.length > HISTORY_LIMIT) h.undo.shift();
+            updateHistoryButtons();
+        }
+        function restoreToolSnapshot(mode, snap) {
+            const t = HISTORY_TOOLS[mode];
+            if (!t || !snap) return;
+            const keep = HISTORY_SKIP_KEYS[t.key];
+            historyCaptureLock = true;
+            try {
+                if (mode === 'code') destroyCodeEditors();   // sauvegarde l'historique CodeMirror avant de remplacer l'état
+                assignInto(state.sourceA, cloneKeep(snap.sourceA));
+                assignInto(state.sourceB, cloneKeep(snap.sourceB));
+                assignInto(state[t.key], cloneKeep(snap.slice), keep);
+                // Les calculs dérivés (stats, listes) repartent des sources ; on remet ensuite les choix de l'utilisateur.
+                if (mode === 'bookmarks') computeBookmarksMerge();
+                else if (mode === 'diff') computeTextDiff();
+                else if (mode === 'folders') computeFoldersComparison();
+                assignInto(state[t.key], cloneKeep(snap.slice), keep);
+                const la = document.getElementById('labelSourceA'), lb = document.getElementById('labelSourceB');
+                if (la) la.textContent = state.sourceA.name || '(ex: Chrome / Gauche)';
+                if (lb) lb.textContent = state.sourceB.name || '(ex: Firefox / Droite)';
+                renderSourcePreview('A');
+                renderSourcePreview('B');
+                if (mode === 'bookmarks') { renderBookmarksWorkspace(); updateBookmarksMergedCounter(); }
+                else if (mode === 'diff') renderDiffWorkspace();
+                else if (mode === 'folders') renderFoldersWorkspace();
+                else if (mode === 'code') renderCodeWorkspace();
+                renderGlobalHistoryControls();
+            } finally {
+                historyCaptureLock = false;
             }
         }
-        function restoreAppSnapshot(snap){
-            if(!snap) return;
-            const restored=JSON.parse(snap);
-            historyCaptureLock=true;
-            Object.keys(state).forEach(k=>delete state[k]);
-            Object.assign(state,restored);
-            state.codeMerge.editorA=null; state.codeMerge.editorB=null;
-            recomputeAndRender();
-            historyCaptureLock=false;
+        // Dans l'éditeur de code, l'historique natif de CodeMirror (caractère par caractère) passe en premier.
+        function codeEditorsByFocus() {
+            const order = lastFocusedCodeEditor === 'B' ? ['editorB', 'editorA'] : ['editorA', 'editorB'];
+            return order.map(k => state.codeMerge[k]).filter(Boolean);
         }
-        function appUndo(){
-            // Dans l'éditeur, priorité à l'historique natif de CodeMirror.
-            if(state.mode==='code'){
-                const cm=lastFocusedCodeEditor==='B'?state.codeMerge.editorB:state.codeMerge.editorA;
-                if(cm && cm.historySize().undo>0){cm.focus();cm.undo();return;}
+        function appUndo() {
+            const mode = state.mode, h = toolHistory[mode];
+            if (!h) return;
+            if (mode === 'code') {
+                for (const cm of codeEditorsByFocus()) {
+                    if (cm.historySize().undo > 0) { cm.focus(); cm.undo(); updateHistoryButtons(); return; }
+                }
             }
-            if(!appUndoStack.length) return showToast('Aucune action à annuler.','info');
-            appRedoStack.push(snapshotAppState());
-            restoreAppSnapshot(appUndoStack.pop());
-        }
-        function appRedo(){
-            if(state.mode==='code'){
-                const cm=lastFocusedCodeEditor==='B'?state.codeMerge.editorB:state.codeMerge.editorA;
-                if(cm && cm.historySize().redo>0){cm.focus();cm.redo();return;}
+            const current = takeToolSnapshot(mode);
+            let target = null;
+            while (h.undo.length) {                       // ignore les étapes identiques à l'état actuel
+                const cand = h.undo.pop();
+                if (!snapEqual(cand, current)) { target = cand; break; }
             }
-            if(!appRedoStack.length) return showToast('Aucune action à rétablir.','info');
-            appUndoStack.push(snapshotAppState());
-            restoreAppSnapshot(appRedoStack.pop());
+            if (!target) { updateHistoryButtons(); return showToast('Rien à annuler dans « ' + HISTORY_TOOLS[mode].label + ' ».', 'info'); }
+            restoreToolSnapshot(mode, target);
+            h.redo.push({ snap: current, base: takeToolSnapshot(mode) });
+            updateHistoryButtons();
         }
-        // Capture l'état AVANT les interactions dans tous les onglets.
-        // CodeMirror conserve son propre historique caractère par caractère.
-        document.addEventListener('pointerdown', e=>{
-            if(e.target.closest('[data-history-control], .CodeMirror')) return;
-            if(e.target.closest('button, [role="button"], input, select, textarea, label')) captureAppHistory();
+        function appRedo() {
+            const mode = state.mode, h = toolHistory[mode];
+            if (!h) return;
+            if (mode === 'code') {
+                for (const cm of codeEditorsByFocus()) {
+                    if (cm.historySize().redo > 0) { cm.focus(); cm.redo(); updateHistoryButtons(); return; }
+                }
+            }
+            const entry = h.redo[h.redo.length - 1];
+            const current = takeToolSnapshot(mode);
+            // Un redo n'est valide que si l'état n'a pas changé depuis l'undo correspondant
+            if (entry && !snapEqual(current, entry.base)) { h.redo.length = 0; }
+            if (!h.redo.length) { updateHistoryButtons(); return showToast('Rien à rétablir dans « ' + HISTORY_TOOLS[mode].label + ' ».', 'info'); }
+            h.redo.pop();
+            h.undo.push(current);
+            if (h.undo.length > HISTORY_LIMIT) h.undo.shift();
+            restoreToolSnapshot(mode, entry.snap);
+            updateHistoryButtons();
+        }
+        // Utilisés par les raccourcis de CodeMirror : l'historique natif d'abord, puis celui de l'outil.
+        function cmUndoOrApp(cm) { if (cm.historySize().undo > 0) { cm.undo(); updateHistoryButtons(); } else appUndo(); }
+        function cmRedoOrApp(cm) { if (cm.historySize().redo > 0) { cm.redo(); updateHistoryButtons(); } else appRedo(); }
+
+        function historyAvailability(mode) {
+            const h = toolHistory[mode];
+            if (!h) return { undo: false, redo: false };
+            let undo = h.undo.length > 0, redo = h.redo.length > 0;
+            if (mode === 'code') {
+                ['editorA', 'editorB'].forEach(k => {
+                    const cm = state.codeMerge[k];
+                    if (!cm) return;
+                    const hs = cm.historySize();
+                    if (hs.undo > 0) undo = true;
+                    if (hs.redo > 0) redo = true;
+                });
+            }
+            return { undo, redo };
+        }
+        function updateHistoryButtons() {
+            const av = historyAvailability(state.mode);
+            const label = (HISTORY_TOOLS[state.mode] || {}).label || '';
+            document.querySelectorAll('[data-history-undo]').forEach(b => {
+                b.setAttribute('aria-disabled', av.undo ? 'false' : 'true');
+                b.title = 'Annuler dans « ' + label + ' » (Ctrl+Z)';
+            });
+            document.querySelectorAll('[data-history-redo]').forEach(b => {
+                b.setAttribute('aria-disabled', av.redo ? 'false' : 'true');
+                b.title = 'Rétablir dans « ' + label + ' » (Ctrl+Y ou Ctrl+Maj+Z)';
+            });
+        }
+
+        // Capture de l'état AVANT chaque interaction (clic, saisie, dépôt, collage), dans l'historique de l'outil actif.
+        // Les changements d'onglet, de thème, de disposition et les contrôles d'historique eux-mêmes sont ignorés.
+        const HISTORY_IGNORE = '[data-history-control], [data-history-skip], .mode-tab, #layoutToggleBtn, #themeToggleBtn, .CodeMirror';
+        const HISTORY_QUIET_KEYS = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
+        function historyIgnored(t) { return !t || !t.closest || !!t.closest(HISTORY_IGNORE); }
+        document.addEventListener('pointerdown', e => {
+            if (historyIgnored(e.target)) return;
+            if (e.target.closest('button, [role="button"], input, select, textarea, label')) captureAppHistory();
         }, true);
-        document.addEventListener('keydown', e=>{
-            if(e.target.closest('[data-history-control], .CodeMirror')) return;
-            if(e.ctrlKey || e.metaKey || e.altKey) return;
-            if((e.target.matches('input,textarea,[contenteditable="true"]')) && !['Tab','Shift','Control','Alt','Meta'].includes(e.key)) captureAppHistory();
+        document.addEventListener('click', e => {      // activation clavier des boutons
+            if (historyIgnored(e.target)) return;
+            if (e.target.closest('button, [role="button"]')) captureAppHistory();
         }, true);
-        document.addEventListener('click', e=>{
-            if(e.target.closest('[data-history-control]')) return;
-            if(e.target.closest('button, [role="button"]')) captureAppHistory();
+        document.addEventListener('keydown', e => {    // une capture par « rafale » de saisie, pas par caractère
+            if (historyIgnored(e.target)) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (!e.target.matches || !e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+            if (HISTORY_QUIET_KEYS.indexOf(e.key) !== -1) return;
+            const now = Date.now();
+            if (now - lastTypingCapture > 900) captureAppHistory();
+            lastTypingCapture = now;
         }, true);
-        // Ctrl/Cmd+Z et Ctrl/Cmd+Y sont disponibles dans tous les modes.
-        document.addEventListener('keydown', e=>{
-            const mod=e.ctrlKey||e.metaKey;
-            if(!mod || e.altKey) return;
-            const key=e.key.toLowerCase();
-            if(key==='z'){
-                if(state.mode==='code' && e.target.closest?.('.CodeMirror')) return;
-                e.preventDefault(); e.shiftKey?appRedo():appUndo();
-            } else if(key==='y'){
-                if(state.mode==='code' && e.target.closest?.('.CodeMirror')) return;
-                e.preventDefault(); appRedo();
-            }
+        ['drop', 'paste'].forEach(evt => document.addEventListener(evt, e => {
+            if (!historyIgnored(e.target)) captureAppHistory();
+        }, true));
+
+        // Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Maj+Z : un seul gestionnaire, actif dans tous les outils.
+        document.addEventListener('keydown', e => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+            const key = e.key.toLowerCase();
+            if (key !== 'z' && key !== 'y') return;
+            if (e.target.closest && e.target.closest('.CodeMirror')) return;   // CodeMirror gère ses propres raccourcis (voir extraKeys)
+            e.preventDefault();
+            if (key === 'y' || e.shiftKey) appRedo(); else appUndo();
         });
+
+        // Filet de sécurité : si un outil réécrit la barre d'outils (innerHTML), la rangée Undo/Redo est remise aussitôt,
+        // avant même le prochain affichage à l'écran. Elle ne peut donc plus disparaître.
+        (function keepHistoryControlsAlive() {
+            const tb = document.getElementById('smartToolbar');
+            if (!tb) return;
+            let queued = false;
+            new MutationObserver(() => {
+                if (queued) return;
+                queued = true;
+                Promise.resolve().then(() => {
+                    queued = false;
+                    if (!tb.querySelector('[data-global-history-row]')) renderGlobalHistoryControls();
+                });
+            }).observe(tb, { childList: true });
+        })();
+
+        // Mini-dock Undo/Redo pour mobile (la barre d'outils y est repliée par défaut)
+        (function buildHistoryDock() {
+            const d = document.createElement('div');
+            d.id = 'nxHistoryDock';
+            d.setAttribute('data-history-control', '');
+            d.innerHTML = '<button type="button" data-history-control data-history-undo aria-label="Annuler" onclick="appUndo()">↶</button>' +
+                          '<button type="button" data-history-control data-history-redo aria-label="Rétablir" onclick="appRedo()">↷</button>';
+            document.body.appendChild(d);
+        })();
 
         function switchMode(newMode) {
             state.mode = newMode;
@@ -1499,6 +1683,8 @@ ${escapeHtml(lines.slice(0, 80).join('\n'))}${lines.length > 80 ? '\n... (aperç
             const oldRow = toolbar.querySelector('[data-global-history-row]');
             let searchRow = oldRow ? oldRow.querySelector('[data-search-row]') : null;
             if (oldRow) oldRow.remove();
+            const toolLabel = (HISTORY_TOOLS[state.mode] || {}).label || '';
+            const btn = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] border border-cyan-500/40 dark:border-[#00f3ff]/40 text-slate-700 dark:text-slate-200 hover:border-cyan-500 dark:hover:border-[#00f3ff] transition-all shadow-sm';
             const controls = document.createElement('div');
             controls.dataset.globalHistoryRow = 'true';
             controls.className = 'flex flex-wrap items-center gap-2 w-full mt-2 pt-2 border-t border-slate-200/80 dark:border-[#232946]';
@@ -1509,18 +1695,18 @@ ${escapeHtml(lines.slice(0, 80).join('\n'))}${lines.length > 80 ? '\n... (aperç
 Aperçu formaté
 </label>
 ` : ''}
-<button onclick="appUndo()" data-history-control class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] border border-cyan-500/40 dark:border-[#00f3ff]/40 text-slate-700 dark:text-slate-200 hover:border-cyan-500 dark:hover:border-[#00f3ff] transition-all shadow-sm" title="Annuler (Ctrl+Z)">
-  ↶ Undo
-</button>
-<button onclick="appRedo()" data-history-control class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#15192b] border border-cyan-500/40 dark:border-[#00f3ff]/40 text-slate-700 dark:text-slate-200 hover:border-cyan-500 dark:hover:border-[#00f3ff] transition-all shadow-sm" title="Rétablir (Ctrl+Y ou Ctrl+Shift+Z)">
-  ↷ Redo
-</button>
+<div data-history-control class="inline-flex items-center gap-2" role="group" aria-label="Historique de l'outil ${escapeHtml(toolLabel)}">
+  <button type="button" onclick="appUndo()" data-history-control data-history-undo class="${btn}">↶ Undo</button>
+  <button type="button" onclick="appRedo()" data-history-control data-history-redo class="${btn}">↷ Redo</button>
+  <span data-history-control class="text-[10px] font-mono text-slate-400" title="Chaque outil a son propre historique">Historique · ${escapeHtml(toolLabel)}</span>
+</div>
 `;
             if (state.mode === 'code') {
                 if (!searchRow) { const fi = toolbar.querySelector('#codeFindInput'); searchRow = fi ? fi.parentElement : null; }
                 if (searchRow) { searchRow.dataset.searchRow = '1'; searchRow.classList.remove('mt-2'); searchRow.classList.add('mr-auto'); controls.insertBefore(searchRow, controls.firstChild); }
             }
             toolbar.appendChild(controls);
+            updateHistoryButtons();
         }
 
         function toggleCodeEditorFullscreen() {
@@ -1999,7 +2185,7 @@ Doublon
       <p>
         <DT>
           <H3 ADD_DATE="${nowTs}" LAST_MODIFIED="${nowTs}" PERSONAL_TOOLBAR_FOLDER="true">
-            Favoris Fusionnés (Nexus Merge and Code Studio)
+            Favoris Fusionnés (Nexus Merge)
           </H3>
           <DL>
             <p>
@@ -2021,7 +2207,7 @@ Doublon
                 return;
             }
             const payload = {
-                generator: 'Nexus Merge and Code Studio',
+                generator: 'Nexus Merge',
                 exportedAt: new Date().toISOString(),
                 totalCount: selected.length,
                 bookmarks: selected.map(({ title, url, folder, origin }) => ({ title, url, folder, origin }))
@@ -2305,29 +2491,95 @@ Doublon
                 return;
             }
 
+            const prevScrollEl = document.getElementById('diffResolveScroll');
+            const prevScroll = prevScrollEl ? prevScrollEl.scrollTop : 0;   // garde la position dans la liste après un choix
             const mergedText = buildMergedTextFromChunks();
+            const hideFinal = !!state.view.diffHideFinal;
+            const sideBySide = state.view.diffLayout !== 'stack';
+            const gridCls = (sideBySide && !hideFinal) ? 'md:grid-cols-2' : '';
+            const segBtn = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all';
+            const segOn = 'bg-white dark:bg-[#232946] text-cyan-600 dark:text-[#00f3ff] shadow-sm';
+            const segOff = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             container.innerHTML = `
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                      <div class="flex flex-col gap-2">
+                    <div data-history-skip class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3 p-2 rounded-xl border border-slate-200 dark:border-[#232946] bg-slate-50 dark:bg-[#15192b]/60">
+                      <div class="inline-flex items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Vue</span>
+                        <div class="inline-flex gap-0.5 p-0.5 rounded-xl bg-slate-100 dark:bg-[#0e111d] border border-slate-200 dark:border-[#232946]" role="group" aria-label="Disposition">
+                          <button type="button" data-history-skip onclick="setDiffLayout('side')" aria-pressed="${sideBySide}" title="Résolution et fichier final côte à côte" class="${segBtn} ${sideBySide ? segOn : segOff}">⇆ Côte à côte</button>
+                          <button type="button" data-history-skip onclick="setDiffLayout('stack')" aria-pressed="${!sideBySide}" title="Résolution au-dessus, fichier final en dessous" class="${segBtn} ${!sideBySide ? segOn : segOff}">⇅ Empilé</button>
+                        </div>
+                      </div>
+                      <label data-history-skip class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                        <input type="checkbox" ${hideFinal ? 'checked' : ''} onchange="setDiffHideFinal(this.checked)" class="accent-cyan-500 w-4 h-4">
+                        Masquer le volet « Fichier final »
+                      </label>
+                      <div class="inline-flex flex-wrap items-center gap-3 sm:ml-auto">
+                        ${diffSideBadge('A')}
+                        ${diffSideBadge('B')}
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 ${gridCls} gap-4">
+                      <div class="flex flex-col gap-2 min-w-0">
                         <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
                           Résolution interactive des différences
                         </div>
-                        <div class="max-h-[500px] overflow-auto rounded-xl border border-slate-200 dark:border-[#232946] bg-slate-50 dark:bg-[#15192b]/60 divide-y divide-slate-200 dark:divide-[#232946] font-mono text-xs">
+                        <div id="diffResolveScroll" class="${hideFinal ? 'max-h-[70vh]' : 'max-h-[500px]'} overflow-auto rounded-xl border border-slate-200 dark:border-[#232946] bg-slate-50 dark:bg-[#15192b]/60 divide-y divide-slate-200 dark:divide-[#232946] font-mono text-xs">
                           ${state.diffMerge.chunks.map(chunk => renderDiffChunk(chunk)).join('')}
                         </div>
                       </div>
-                      <div class="flex flex-col gap-2">
+                      ${hideFinal ? '' : `
+                      <div class="flex flex-col gap-2 min-w-0">
                         <div class="flex items-center justify-between">
                           <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-[#00ff9d]">
-                          Fichier Final (Éditable)
-                        </span>
-                      </div>
-                      <textarea id="mergedTextEditor" oninput="state.diffMerge.manualOverride = this.value; updateDiffMergedCount();" class="w-full h-[500px] p-3.5 rounded-xl font-mono text-xs leading-relaxed bg-slate-900 text-emerald-300 border border-slate-700 dark:border-[#232946] focus:outline-none focus:border-cyan-500">
+                            Fichier Final (Éditable)
+                          </span>
+                        </div>
+                        <textarea id="mergedTextEditor" oninput="state.diffMerge.manualOverride = this.value; updateDiffMergedCount();" class="w-full h-[500px] p-3.5 rounded-xl font-mono text-xs leading-relaxed bg-slate-900 text-emerald-300 border border-slate-700 dark:border-[#232946] focus:outline-none focus:border-cyan-500">
 ${escapeHtml(mergedText)}</textarea>
+                      </div>`}
                     </div>
-                  </div>
                   `;
+            const newScrollEl = document.getElementById('diffResolveScroll');
+            if (newScrollEl) newScrollEl.scrollTop = prevScroll;
             updateDiffMergedCount();
+        }
+
+        function setDiffLayout(layout) {
+            state.view.diffLayout = layout === 'stack' ? 'stack' : 'side';
+            try { localStorage.setItem('nexusmerge_diff_layout', state.view.diffLayout); } catch (e) {}
+            renderDiffWorkspace();
+        }
+        function setDiffHideFinal(hide) {
+            state.view.diffHideFinal = !!hide;
+            try { localStorage.setItem('nexusmerge_diff_hidefinal', hide ? '1' : '0'); } catch (e) {}
+            renderDiffWorkspace();
+        }
+
+        // Pastille « A · nom du fichier » / « B · nom du fichier » (cyan = A, violet = B, comme les boutons)
+        function diffSideBadge(side) {
+            const src = side === 'A' ? state.sourceA : state.sourceB;
+            const name = escapeHtml(src.name || (side === 'A' ? 'Source A (gauche)' : 'Source B (droite)'));
+            const cls = side === 'A' ? 'bg-cyan-500 text-slate-950' : 'bg-purple-500 text-white';
+            return `<span class="inline-flex items-center gap-1.5 min-w-0">
+                      <span class="shrink-0 w-5 h-5 rounded-md grid place-items-center text-[11px] font-extrabold ${cls}">${side}</span>
+                      <span class="truncate max-w-[200px] text-[11px] font-sans font-medium text-slate-600 dark:text-slate-300">${name}</span>
+                    </span>`;
+        }
+
+        function diffLinesBlock(side, lines, retained) {
+            const isA = side === 'A';
+            const tint = isA
+                ? 'bg-cyan-500/10 text-cyan-800 dark:text-cyan-200 border-cyan-500'
+                : 'bg-purple-500/10 text-purple-800 dark:text-purple-200 border-purple-500';
+            const prefix = isA ? '- ' : '+ ';
+            return `
+                    <div class="rounded border-l-4 ${tint} ${retained ? 'shadow-[inset_0_0_0_1px_currentColor]' : 'opacity-50'} p-2 flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        ${diffSideBadge(side)}
+                        <span class="shrink-0 text-[10px] font-sans font-bold">${retained ? '✔ retenu' : 'ignoré'}</span>
+                      </div>
+                      <div class="whitespace-pre-wrap break-all">${prefix}${escapeHtml(lines.join('\n' + prefix))}</div>
+                    </div>`;
         }
 
         function renderDiffChunk(chunk) {
@@ -2339,43 +2591,47 @@ ${escapeHtml(mergedText)}</textarea>
                   `;
             }
             const borderClass = chunk.type === 'modified' ? 'border-l-4 border-l-amber-500 bg-amber-500/5' : chunk.type === 'removed' ? 'border-l-4 border-l-rose-500 bg-rose-500/5' : 'border-l-4 border-l-emerald-500 bg-emerald-500/5';
+            const keepA = chunk.choice === 'A' || chunk.choice === 'both';
+            const keepB = chunk.choice === 'B' || chunk.choice === 'both';
+            const keptLines = (keepA ? chunk.linesA.length : 0) + (keepB ? chunk.linesB.length : 0);
+            const typeLabel = chunk.type === 'modified' ? '⚡ Modifié (A ≠ B)' : chunk.type === 'removed' ? '➖ Présent seulement dans A' : '➕ Présent seulement dans B';
+            const choiceLabel = chunk.choice === 'A' ? 'A' : chunk.choice === 'B' ? 'B' : chunk.choice === 'both' ? 'A + B' : 'Aucun';
+            const choiceCls = chunk.choice === 'A' ? 'bg-cyan-500 text-slate-950' : chunk.choice === 'B' ? 'bg-purple-500 text-white' : chunk.choice === 'both' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-400 text-slate-950';
+            const idle = 'bg-slate-200 dark:bg-[#0e111d] text-slate-600 dark:text-slate-300';
             return `
                   <div id="diffChunk-${chunk.id}" class="p-2.5 ${borderClass} flex flex-col gap-2">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
-                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200/70 dark:bg-[#0e111d] text-slate-700 dark:text-slate-300">
-                      ${chunk.type === 'modified' ? '⚡ Modifié' : chunk.type === 'removed' ? '➖ Gauche (A)' : '➕ Droite (B)'}
-                    </span>
-                    <div class="flex items-center gap-1">
-                      <button onclick="setChunkChoice(${chunk.id}, 'A')" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'A' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-200 dark:bg-[#0e111d] text-slate-600 dark:text-slate-300'}">
-                        ← A
-                      </button>
-                      <button onclick="setChunkChoice(${chunk.id}, 'B')" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'B' ? 'bg-purple-500 text-white' : 'bg-slate-200 dark:bg-[#0e111d] text-slate-600 dark:text-slate-300'}">
-                        B →
-                      </button>
-                      <button onclick="setChunkChoice(${chunk.id}, 'both')" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'both' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-200 dark:bg-[#0e111d] text-slate-600 dark:text-slate-300'}">
-                        Combiner
-                      </button>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200/70 dark:bg-[#0e111d] text-slate-700 dark:text-slate-300">${typeLabel}</span>
+                        <span class="text-[10px] font-sans font-semibold text-slate-500 dark:text-slate-400">Retenu :
+                          <span class="ml-0.5 px-1.5 py-0.5 rounded font-extrabold ${choiceCls}">${choiceLabel}</span>
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick="setChunkChoice(${chunk.id}, 'A')" title="Garder la version A (gauche)" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'A' ? 'bg-cyan-500 text-slate-950' : idle}">← A</button>
+                        <button onclick="setChunkChoice(${chunk.id}, 'B')" title="Garder la version B (droite)" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'B' ? 'bg-purple-500 text-white' : idle}">B →</button>
+                        <button onclick="setChunkChoice(${chunk.id}, 'both')" title="Garder A puis B" class="px-2 py-0.5 rounded text-[11px] font-semibold ${chunk.choice === 'both' ? 'bg-emerald-500 text-slate-950' : idle}">A + B</button>
+                      </div>
                     </div>
+                    ${chunk.linesA.length > 0 ? diffLinesBlock('A', chunk.linesA, keepA) : ''}
+                    ${chunk.linesB.length > 0 ? diffLinesBlock('B', chunk.linesB, keepB) : ''}
+                    ${keptLines === 0 ? '<div class="text-[10px] font-sans italic text-slate-500 dark:text-slate-400">Ce bloc sera absent du fichier final.</div>' : ''}
                   </div>
-                  ${chunk.linesA.length > 0 ? `
-                  <div class="p-2 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 whitespace-pre-wrap break-all">
-                    - ${escapeHtml(chunk.linesA.join('\n- '))}
-                  </div>
-                  ` : ''}
-                    ${chunk.linesB.length > 0 ? `
-                  <div class="p-2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 whitespace-pre-wrap break-all">
-                    + ${escapeHtml(chunk.linesB.join('\n+ '))}
-                  </div>
-                  ` : ''}
-                </div>
-                `;
+                  `;
         }
 
         function copyMergedText() {
-            const editor = document.getElementById('mergedTextEditor');
-            if (!editor) return;
+            let editor = document.getElementById('mergedTextEditor');
+            let temp = null;
+            if (!editor) {   // volet « Fichier final » masqué : on copie le résultat calculé
+                temp = editor = document.createElement('textarea');
+                editor.value = buildMergedTextFromChunks();
+                editor.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+                document.body.appendChild(editor);
+            }
             editor.select();
             document.execCommand('copy');
+            if (temp) temp.remove();
             showToast('Copié dans le presse-papiers !', 'success');
         }
 
@@ -2614,7 +2870,10 @@ function formatHtmlCode(text, o = {}) {
             if(/<script[\s>]/i.test(text))parts.push('JS');
             return parts.join(' + ');
         }
-        function destroyCodeEditors(){['editorA','editorB'].forEach(k=>{if(state.codeMerge[k]){try{state.codeMerge[k].toTextArea();}catch{}state.codeMerge[k]=null;}});}
+        // Historique CodeMirror conservé par côté + fichier : il survit aux re-rendus (changement de fichier, d'option, undo d'outil…)
+        const cmHistoryStore={};
+        function cmHistoryKey(side){return side+'|'+(getActiveCodeFile(side)||'__raw__');}
+        function destroyCodeEditors(){['editorA','editorB'].forEach(k=>{const cm=state.codeMerge[k];if(cm){try{if(cm.__histKey)cmHistoryStore[cm.__histKey]={value:cm.getValue(),history:cm.getHistory()};}catch(e){}try{cm.toTextArea();}catch(e){}state.codeMerge[k]=null;}});}
         function updateCodeStatus(side){
             const cm=side==='A'?state.codeMerge.editorA:state.codeMerge.editorB;if(!cm)return;
             const c=cm.getCursor();
@@ -2635,7 +2894,8 @@ function formatHtmlCode(text, o = {}) {
                     'Tab':cm=>{if(cm.somethingSelected())cm.indentSelection('add');else if(useTabs)cm.replaceSelection('\t','end');else cm.execCommand('insertSoftTab');},
                     'Shift-Tab':cm=>cm.indentSelection('subtract'),
                     'Ctrl-S':()=>downloadCodeOutput(side),'Cmd-S':()=>downloadCodeOutput(side),
-                    'Ctrl-Enter':()=>openCodePreview(side),'Cmd-Enter':()=>openCodePreview(side)
+                    'Ctrl-Enter':()=>openCodePreview(side),'Cmd-Enter':()=>openCodePreview(side),
+                    'Ctrl-Z':cmUndoOrApp,'Cmd-Z':cmUndoOrApp,'Ctrl-Y':cmRedoOrApp,'Cmd-Y':cmRedoOrApp,'Shift-Ctrl-Z':cmRedoOrApp,'Shift-Cmd-Z':cmRedoOrApp
                 }};
             if(hasFold){opts.foldGutter={rangeFinder:CodeMirror.fold.combine(CodeMirror.fold.xml,CodeMirror.fold.brace,CodeMirror.fold.comment,CodeMirror.fold.indent)};opts.gutters=['CodeMirror-linenumbers','CodeMirror-foldgutter'];}
             return opts;
@@ -2643,6 +2903,7 @@ function formatHtmlCode(text, o = {}) {
         function bindCodeEditor(cm,side){
             cm.on('focus',()=>{lastFocusedCodeEditor=side;});
             cm.on('change',()=>{
+                clearTimeout(cm.__histTimer);cm.__histTimer=setTimeout(updateHistoryButtons,150);
                 const v=cm.getValue();
                 setCodeInput(side,v);
                 if(side==='A')state.codeMerge.outputA='';else state.codeMerge.outputB='';
@@ -2662,6 +2923,9 @@ function formatHtmlCode(text, o = {}) {
             [['A','codeEditorA','editorA'],['B','codeEditorB','editorB']].forEach(([side,id,key])=>{
                 const ta=document.getElementById(id);if(!ta)return;
                 const cm=CodeMirror.fromTextArea(ta,buildCmOptions(side));
+                cm.__histKey=cmHistoryKey(side);
+                const saved=cmHistoryStore[cm.__histKey];
+                if(saved&&saved.value===cm.getValue()){try{cm.setHistory(saved.history);}catch(e){}}
                 state.codeMerge[key]=cm;bindCodeEditor(cm,side);
             });
         }
@@ -3277,14 +3541,6 @@ Bookmarks
             showToast('Espace de travail réinitialisé', 'info');
         }
 
-        document.addEventListener('keydown', e=>{
-            if(!(e.ctrlKey||e.metaKey)) return;
-            if(e.target.closest?.('.CodeMirror')) return;
-            const key=e.key.toLowerCase();
-            if(key==='z' && e.shiftKey){e.preventDefault();appRedo();}
-            else if(key==='z'){e.preventDefault();appUndo();}
-            else if(key==='y'){e.preventDefault();appRedo();}
-        });
 
         function updateGoToTopVisibility() {
             const btn = document.getElementById('goToTopBtn');
