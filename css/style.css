@@ -1601,3 +1601,7 @@ body.light-mode a:focus-visible, body.light-mode button:focus-visible { outline-
 .carousel-slide p { text-align: center; }
 @media (prefers-reduced-motion: reduce) {
     .carousel-slide.active .animate-icon, .carousel-slide .animate-icon::after { animation: none !important; } }
+
+/* ===== Ligne de survol contenue entre les coins ===== */
+.cyber-tool-card .card-glitch-line { top: -1px; left: 56px; right: 56px; width: auto; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-red) 25% 75%, transparent); }
