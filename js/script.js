@@ -364,3 +364,67 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+
+// ==========================================================================
+// EFFETS HUD : FORME D'ONDE, SPOTLIGHT, TILT, APPARITION EN CASCADE
+// ==========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hover = window.matchMedia("(hover: hover)").matches;
+
+    // Forme d'onde sur la slide SoundCloud
+    const title = document.querySelector(".carousel-slide h3");
+    if (title) {
+        const wave = document.createElement("div");
+        wave.className = "wave";
+        wave.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 90; i++) {
+            const bar = document.createElement("span");
+            bar.style.height = `${4 + Math.abs(Math.sin(i / 5) * Math.sin(i / 1.7)) * 34}px`;
+            bar.style.animationDelay = `${-(i % 12) / 8}s`;
+            wave.appendChild(bar);
+        }
+        title.after(wave);
+    }
+
+    // Spotlight + tilt (±4°)
+    document.querySelectorAll(".cyber-tool-card, .game-card").forEach(card => {
+        let frame = 0;
+        card.addEventListener("pointermove", e => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width;
+                const y = (e.clientY - r.top) / r.height;
+                card.style.setProperty("--mx", `${x * 100}%`);
+                card.style.setProperty("--my", `${y * 100}%`);
+                if (hover && !calm) {
+                    card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 8}deg)`;
+                }
+            });
+        });
+        card.addEventListener("pointerleave", () => {
+            cancelAnimationFrame(frame);
+            card.style.transform = "";
+        });
+    });
+
+    // Apparition en cascade
+    if (calm || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach((entry, i) => {
+            entry.target.style.transitionDelay = `${i * 45}ms`;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+            // Retire les classes ensuite pour ne pas retarder le tilt
+            setTimeout(() => {
+                entry.target.classList.remove("reveal", "is-visible");
+                entry.target.style.transitionDelay = "";
+            }, 500 + i * 45);
+        });
+    });
+    document.querySelectorAll(".cyber-tool-card, .game-card, .music-card").forEach(el => {
+        el.classList.add("reveal");
+        observer.observe(el);
+    });
+});
