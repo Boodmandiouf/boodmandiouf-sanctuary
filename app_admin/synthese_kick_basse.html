@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthèse détaillée : Bien mixer le Kick et la Basse (Conseils de David Guetta)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #243247;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --accent-3: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #172554 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge.purple {
+      background: rgba(167, 139, 250, 0.14);
+      color: var(--accent-2);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-3);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+
+    .meta {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .meta a:hover { text-decoration: underline; }
+
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    nav.toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.45rem 1.25rem;
+    }
+
+    nav.toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    nav.toc a:hover { color: var(--accent); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2.section-title {
+      margin: 0 0 1rem;
+      font-size: 1.4rem;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .ts {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      background: #0f172a;
+      color: var(--accent);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.1rem;
+      color: var(--accent-2);
+    }
+
+    p { margin: 0.6rem 0; }
+
+    ul, ol {
+      margin: 0.5rem 0 0.75rem;
+      padding-left: 1.35rem;
+    }
+    li { margin-bottom: 0.35rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .card h4 {
+      margin: 0 0 0.45rem;
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+
+    .callout {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 0.9rem 1.15rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+
+    .callout.warn {
+      background: rgba(251, 191, 36, 0.08);
+      border-left-color: var(--warn);
+    }
+
+    .callout.good {
+      background: rgba(52, 211, 153, 0.08);
+      border-left-color: var(--accent-3);
+    }
+
+    .tech-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tech-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+
+    .tech-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    .tech-phase {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-3);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .diagram-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Production Musicale / MAO</span>
+        <span class="badge purple">Mixage Kick &amp; Basse</span>
+        <span class="badge green">Synthèse Complète</span>
+      </div>
+      <h1>Comment bien mixer le Kick et la Basse (Les conseils de David Guetta)</h1>
+      <p class="meta">
+        Chaîne : <strong>Mao Maker (Tuto Mao)</strong> &nbsp;|&nbsp;
+        Publication : <strong>14 septembre 2025</strong> &nbsp;|&nbsp;
+        Durée : <strong>23 min 37 s</strong> &nbsp;|&nbsp;
+        Source : <a href="http://www.youtube.com/watch?v=TGBx1MbGmuM" target="_blank" rel="noopener">Voir la vidéo sur YouTube</a>
+      </p>
+      <p style="margin-top: 1rem;">
+        Dans cette vidéo, Mao Maker décortique en français les grands principes partagés par David Guetta pour gérer le duo <strong>kick / basse</strong>, en y ajoutant <strong>3 clés techniques avancées</strong> (problème de phase, zone optimale du sub, anatomie d’un kick) et <strong>7 techniques concrètes</strong> réparties entre la production, le sound design et le mixage.
+      </p>
+    </header>
+
+    <nav class="toc">
+      <h2>Sommaire de la synthèse</h2>
+      <ul>
+        <li><a href="#intro">1. Pourquoi le kick et la basse entrent en conflit (Clé #1)</a></li>
+        <li><a href="#spectre">2. Séparation fréquentielle &amp; courbe spectrale</a></li>
+        <li><a href="#sub">3. Zone optimale du Sub et de l’impact (Clé #2)</a></li>
+        <li><a href="#anatomie">4. Anatomie d’un kick (Clé #3)</a></li>
+        <li><a href="#techniques">5. Les 7 techniques pour résoudre le conflit</a></li>
+        <li><a href="#comparatif">6. Tableau récapitulatif &amp; outils cités</a></li>
+      </ul>
+    </nav>
+
+    <section id="intro">
+      <h2 class="section-title">
+        <span>1. Pourquoi le kick et la basse entrent en conflit — Clé #1 : La phase</span>
+        <span class="ts">[00:00:49]</span>
+      </h2>
+      <p>
+        Le kick et la basse occupent tous les deux le bas du spectre (les graves). Lorsqu’ils jouent en même temps, ils se marchent dessus, ce qui rend le mix brouillon et fait perdre de la puissance. La cause principale est le <strong>problème de phase</strong>.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>En phase (addition constructive)</h4>
+          <p>Les creux des deux ondes sont en face des creux, et les bosses en face des bosses. Résultat : <strong>les signaux s’additionnent</strong> et sonnent plus fort.</p>
+        </div>
+        <div class="card">
+          <h4>En opposition de phase (annulation)</h4>
+          <p>Les creux d’une onde correspondent aux bosses de l’autre. Résultat : <strong>annulation du signal</strong> (jusqu’au silence si les ondes étaient parfaitement identiques).</p>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 150" width="100%" height="150" aria-label="Schéma phase et opposition de phase">
+          <rect x="0" y="0" width="760" height="150" fill="#0f172a"/>
+          <!-- En phase -->
+          <text x="190" y="22" fill="#34d399" font-size="13" text-anchor="middle" font-weight="bold">En phase : Addition du signal</text>
+          <line x1="25" y1="80" x2="355" y2="80" stroke="#334155" stroke-width="1"/>
+          <path d="M 30 80 Q 70 30, 110 80 T 190 80 T 270 80 T 350 80" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M 30 80 Q 70 42, 110 80 T 190 80 T 270 80 T 350 80" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="190" y="135" fill="#94a3b8" font-size="11" text-anchor="middle">Bosses face aux bosses → + de puissance</text>
+
+          <!-- Divider -->
+          <line x1="380" y1="15" x2="380" y2="140" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+
+          <!-- Opposition de phase -->
+          <text x="570" y="22" fill="#f87171" font-size="13" text-anchor="middle" font-weight="bold">Opposition de phase : Annulation</text>
+          <line x1="405" y1="80" x2="735" y2="80" stroke="#334155" stroke-width="1"/>
+          <path d="M 410 80 Q 450 30, 490 80 T 570 80 T 650 80 T 730 80" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M 410 80 Q 450 130, 490 80 T 570 80 T 650 80 T 730 80" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="570" y="135" fill="#94a3b8" font-size="11" text-anchor="middle">Creux face aux bosses → perte d'impact</text>
+        </svg>
+        <div class="diagram-caption">Illustration du phénomène de phase décrit en début de vidéo [00:01:05].</div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Ce qui se passe en réalité :</strong> les ondes d’un kick et d’une basse ne sont jamais identiques. On observe donc une <strong>annulation partielle</strong> là où elles sont hors phase. Si cette annulation touche la zone <strong>80–100 Hz</strong>, le morceau perd immédiatement son impact.
+      </div>
+      <p><strong>Les 3 moments pour agir sur le conflit :</strong></p>
+      <ol>
+        <li><strong>Production (écriture MIDI / arrangement)</strong> : éviter de faire jouer le kick et la basse en même temps.</li>
+        <li><strong>Sound design (choix des sons)</strong> : choisir des sons mieux répartis sur le spectre ou déjà plus compatibles en phase (ex. tester plusieurs kicks sur une même basse).</li>
+        <li><strong>Mixage</strong> : laisser l’un prendre le dessus sur l’autre (sidechain de volume, sidechain de fréquences, accordage, gestion des harmoniques).</li>
+      </ol>
+    </section>
+
+    <section id="spectre">
+      <h2 class="section-title">
+        <span>2. Séparation fréquentielle &amp; courbe spectrale globale</span>
+        <span class="ts">[00:02:45]</span>
+      </h2>
+      <p>
+        Chaque famille d’instruments doit avoir sa place sur le spectre audio :
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Aigus (Highs)</h4>
+          <p>Hi-hats, violons, bruits blancs, air et brillance.</p>
+        </div>
+        <div class="card">
+          <h4>Médiums (Mids)</h4>
+          <p>Voix (homme/femme), pianos, synthés, éléments mélodiques.</p>
+        </div>
+        <div class="card">
+          <h4>Graves (Lows)</h4>
+          <p>Kick, basse et sub (la zone la plus critique à équilibrer).</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Pourquoi la courbe d’un mix n’est pas plate ?</strong> Sur un analyseur de spectre, les basses sont naturellement plus fortes en décibels que les aigus (pente descendante). L’oreille humaine entend moins bien les basses fréquences que les médiums/haut-médiums : il faut donc davantage d’énergie dans le bas pour percevoir un équilibre homogène (référence : <strong>courbes de Fletcher-Munson</strong>).
+      </div>
+    </section>
+
+    <section id="sub">
+      <h2 class="section-title">
+        <span>3. Zone optimale pour le Sub et l’impact — Clé #2</span>
+        <span class="ts">[00:04:24]</span>
+      </h2>
+      <p>
+        David Guetta rappelle une erreur fréquente : croire que le « gras » (<em>fat</em>) vient uniquement du sub très profond. En réalité, <strong>trop de sub nuit à l’efficacité</strong> du kick et de la basse.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Zone fréquentielle</th>
+            <th>Rôle principal</th>
+            <th>Perception</th>
+            <th>Conseil clé</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>36,7 Hz – 55 Hz</strong><br>(notes D à A sur le piano)</td>
+            <td><strong>Sub profond</strong></td>
+            <td>Surtout ressenti physiquement (sur de gros systèmes / caissons).</td>
+            <td>Ne pas se fier au nom de la note sur le piano roll (certains synthés comme Serum décalent les octaves). Toujours vérifier sur un <strong>analyseur de spectre</strong> où la fondamentale tape réellement.</td>
+          </tr>
+          <tr>
+            <td><strong>80 Hz – 120 Hz</strong><br>(focus 80–100 Hz)</td>
+            <td><strong>Impact / « Fat » / Punch</strong></td>
+            <td>Très audible même à faible volume et sur de petits systèmes d’écoute.</td>
+            <td>C’est ici que se joue l’efficacité du duo kick/basse et qu’il faut éviter toute annulation de phase.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="anatomie">
+      <h2 class="section-title">
+        <span>4. Anatomie d’un kick — Clé #3</span>
+        <span class="ts">[00:09:46]</span>
+      </h2>
+      <p>Pour bien marier un kick et une basse, il faut comprendre les 3 composantes d’un kick :</p>
+      <div class="grid-3">
+        <div class="card">
+          <h4>1. Le Clic (Top Kick / Attaque)</h4>
+          <p>Situé dans les <strong>aigus</strong>. Il donne la définition et aide le kick à percer dans le mix.</p>
+        </div>
+        <div class="card">
+          <h4>2. Le Body (Corps)</h4>
+          <p>Situé entre <strong>80 et 120 Hz</strong>. C’est la zone qui porte le punch et l’impact ressenti.</p>
+        </div>
+        <div class="card">
+          <h4>3. Le Sub</h4>
+          <p>Situé <strong>en dessous de 50 Hz</strong>. Il apporte la profondeur et souvent la note fondamentale si le kick est long.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="techniques">
+      <h2 class="section-title">
+        <span>5. Les 7 techniques pour résoudre le conflit kick / basse</span>
+        <span class="ts">[00:06:29]</span>
+      </h2>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #1 : Ne pas les faire jouer en même temps</h3>
+          <div>
+            <span class="tech-phase">Production</span>
+            <span class="ts">[00:06:45]</span>
+          </div>
+        </div>
+        <ul>
+          <li>Écrire la basse en <strong>contre-temps</strong> lorsque le style le permet (le kick sur les temps, la basse entre les temps).</li>
+          <li><strong>Raccourcir les notes audio</strong> avec un petit <em>fade out</em> (pour éviter les clics) afin que la queue de la basse ne déborde pas sur le kick suivant.</li>
+          <li><strong>En MIDI</strong> : utiliser un oscilloscope (ex. <em>s(M)exoscope</em> / ou <em>Kickstart</em> en mode visualisation avec mix à 0 %) pour vérifier si la basse traîne sur le kick.</li>
+          <li>Réduire directement la longueur des notes MIDI ou <strong>raccourcir le Release</strong> du synthétiseur.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #2 : Le choix des sons (rôles complémentaires)</h3>
+          <div>
+            <span class="tech-phase">Sound Design</span>
+            <span class="ts">[00:09:05]</span>
+          </div>
+        </div>
+        <p>Règle d’or : <strong>soit la basse porte le sub et la tonalité, soit c’est le kick — pas les deux en même temps.</strong></p>
+        <ul>
+          <li><strong>Si la basse est riche en sub / corps</strong> (ou très fournie harmoniquement avec beaucoup de notes, ex. pop, ou 808) : choisir un <strong>kick court, sec et atonal</strong> qui sert uniquement à apporter l’impact.</li>
+          <li><strong>Si la basse est plus légère dans le sub</strong> (plus harmonique / moins chargée en très graves) : choisir un <strong>kick long et accordé</strong> qui prend le rôle principal dans les graves et porte la fondamentale.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #3 : Tuner / accorder le kick et la basse</h3>
+          <div>
+            <span class="tech-phase">Sound Design / Mix</span>
+            <span class="ts">[00:11:15]</span>
+          </div>
+        </div>
+        <ul>
+          <li>Accorder le kick sur la tonalité de la basse permet non seulement de sonner juste, mais surtout d’<strong>augmenter les chances de mettre les deux signaux en phase</strong> dans le bas du spectre.</li>
+          <li>Si transposer un sample de kick dénature le son (transposition trop importante), il vaut mieux <strong>changer de sample de kick</strong> pour en trouver un naturellement proche de la fondamentale voulue.</li>
+          <li>Pour les <strong>808</strong> : préférer un kick très court et laisser la 808 gérer tout le sub.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #4 : Le Sidechain (de volume)</h3>
+          <div>
+            <span class="tech-phase">Mixage</span>
+            <span class="ts">[00:13:33]</span>
+          </div>
+        </div>
+        <ul>
+          <li>Baisser automatiquement le volume de la basse à chaque impact du kick.</li>
+          <li><strong>Préférer une automation de volume</strong> (plus précise qu’un compresseur classique) via des outils comme <strong>Kickstart</strong>, <strong>LFO Tool</strong>, <strong>VolumeShaper</strong>, ou directement une courbe d’automation dans le DAW.</li>
+          <li>Ajouter un léger <em>fade</em> / adoucir la courbe et vérifier à l’<strong>oscilloscope</strong> pour éviter les petits clics et aligner visuellement les phases.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #5 : Le Sidechain inversé (double contrôle)</h3>
+          <div>
+            <span class="tech-phase">Mixage / Groove</span>
+            <span class="ts">[00:16:02]</span>
+          </div>
+        </div>
+        <ul>
+          <li>Placer un outil de volume shaping (ex. <em>Kickstart</em>) <strong>sur la basse ET sur le kick</strong>.</li>
+          <li>Permet de tester rapidement deux approches sur le même pattern : raccourcir le kick pour laisser plus de place/body à la basse, ou inversement laisser plus de place au kick.</li>
+          <li>Excellent moyen de trouver le <strong>groove</strong> et la <strong>dynamique</strong> les plus efficaces, voire des effets rythmiques créatifs.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #6 : Le Sidechain de fréquence</h3>
+          <div>
+            <span class="tech-phase">Mixage précis</span>
+            <span class="ts">[00:17:36]</span>
+          </div>
+        </div>
+        <p>Au lieu de baisser tout le volume de la basse (ce qui crée un effet de pompage), on baisse <strong>uniquement les fréquences qui entrent en conflit</strong> avec le kick lorsque celui-ci frappe.</p>
+        <ul>
+          <li><strong>Trackspacer</strong> : simple et rapide, cible automatiquement la zone de conflit (ex. zone de punch du kick).</li>
+          <li><strong>Soothe2</strong> (évoqué comme plus précis mais plus onéreux) : même principe de ducking spectral dynamique.</li>
+          <li><strong>EQ dynamique en sidechain</strong> (ex. <em>FabFilter Pro-Q</em>, <em>Waves F6</em>) : sélectionner la bande exacte en conflit, la passer en mode dynamique avec sidechain du kick. L’auteur mentionne aussi le mode <em>Linear Phase</em> à tester pour limiter les problèmes de phase.</li>
+        </ul>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-header">
+          <h3 class="tech-title">Technique #7 : Gestion des harmoniques (retirer le sub de la basse)</h3>
+          <div>
+            <span class="tech-phase">Mixage / EQ</span>
+            <span class="ts">[00:20:50]</span>
+          </div>
+        </div>
+        <ul>
+          <li>Si vous décidez que le <strong>kick</strong> assure la partie sub et la fondamentale, vous pouvez venir <strong>retirer l’harmonique sub de la basse</strong>.</li>
+          <li><strong>Avantage :</strong> séparation très propre quand les deux jouent ensemble.</li>
+          <li><strong>Inconvénient :</strong> retirer la fondamentale peut parfois enlever du « gras » à la basse. L’auteur préfère souvent le sidechain de fréquence dans ce cas pour préserver le corps et le mouvement rythmique.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="comparatif">
+      <h2 class="section-title">
+        <span>6. Tableau récapitulatif &amp; outils mentionnés dans la vidéo</span>
+        <span class="ts">[00:21:17]</span>
+      </h2>
+      <p>Il n’existe pas une seule méthode universelle : le bon choix dépend du <strong>style musical</strong>, du <strong>BPM</strong> et des <strong>sons de départ</strong>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Technique</th>
+            <th>Quand l’utiliser ?</th>
+            <th>Outils / Plugins cités</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>#1 Éviter le chevauchement</td>
+            <td>Quand le pattern rythmique permet un jeu en contre-temps (ex. house/EDM).</td>
+            <td>Fade audio, Release synthé, Kickstart (visu mix 0%), oscilloscope.</td>
+          </tr>
+          <tr>
+            <td>#2 Choix des sons</td>
+            <td>Dès le sound design, pour répartir les rôles (kick court vs kick long).</td>
+            <td>Bibliothèque de samples, synthés.</td>
+          </tr>
+          <tr>
+            <td>#3 Accordage kick/basse</td>
+            <td>Surtout avec un kick long/gras ou une 808 pour favoriser la mise en phase.</td>
+            <td>Transposition / choix d’un sample adapté.</td>
+          </tr>
+          <tr>
+            <td>#4 Sidechain de volume</td>
+            <td>Quand le kick et la basse jouent ensemble et qu’on veut de l’espace/pompage.</td>
+            <td>Kickstart, LFO Tool, VolumeShaper, automation DAW.</td>
+          </tr>
+          <tr>
+            <td>#5 Sidechain inversé</td>
+            <td>Pour sculpter et comparer le groove entre kick et basse.</td>
+            <td>Kickstart sur les deux pistes.</td>
+          </tr>
+          <tr>
+            <td>#6 Sidechain de fréquence</td>
+            <td>Pour un mix plus transparent sans baisser tout le volume de la basse.</td>
+            <td>Trackspacer, Soothe, Pro-Q, Waves F6.</td>
+          </tr>
+          <tr>
+            <td>#7 Gestion des harmoniques</td>
+            <td>Quand le kick doit monopoliser 100 % du sub.</td>
+            <td>EQ pour retirer l’harmonique sub de la basse.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout good">
+        <strong>Note de fin de vidéo [00:21:25] :</strong> Mao Maker conclut en rappelant que le duo kick/basse n’est qu’un pilier d’une production réussie (avec la composition, l’arrangement, le mixage et le mastering) et présente son programme <em>MIP Light (Music Intensive Programme)</em>.
+      </div>
+    </section>
+
+    <footer>
+      Synthèse réalisée à partir de la vidéo <strong>« Comment bien mixer le Kick et la Basse (Les conseils de David Guetta) »</strong> —
+      <a href="http://www.youtube.com/watch?v=TGBx1MbGmuM" target="_blank" rel="noopener">Mao Maker (Tuto Mao)</a>.
+    </footer>
+  </div>
+</body>
+</html>

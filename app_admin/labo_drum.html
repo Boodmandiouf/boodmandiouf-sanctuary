@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labo Drums — Guide Complet (Burger &amp; Scroll to Top)</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #121620;
+      --panel-2: #181e2c;
+      --text: #eef2f7;
+      --muted: #9aa5b8;
+      --sub: #ff3b6b;
+      --body: #f59e0b;
+      --crack: #22d3ee;
+      --air: #34d399;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.52;
+      overflow-wrap: anywhere;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+      background: rgba(11, 13, 18, 0.94);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      position: relative;
+    }
+    .brand { font-weight: 700; font-size: 0.98rem; letter-spacing: 0.01em; white-space: nowrap; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    nav a:hover { color: var(--text); background: var(--panel); border-color: var(--border); }
+
+    .burger {
+      display: none;
+      cursor: pointer;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0;
+    }
+    .burger span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    main { padding: 22px 0 96px; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 5vw, 2.25rem); }
+    h2 {
+      margin: 36px 0 10px;
+      font-size: clamp(1.15rem, 4vw, 1.32rem);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    p { color: var(--muted); margin: 0 0 14px; }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
+    .controls, .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel);
+      color: var(--text); padding: 6px 12px; border-radius: 8px; font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .btn.active { border-color: var(--crack); background: rgba(34, 211, 238, 0.16); }
+
+    .list { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+    .item {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .item.focus { border-color: var(--crack); }
+    .label {
+      font-size: 0.88rem; font-weight: 600; color: var(--text);
+      margin-bottom: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px;
+    }
+    .label span:last-child { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+    canvas.wave { display: block; width: 100%; max-width: 100%; height: 76px; border-radius: 6px; }
+    canvas.phase {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 92px;
+      background: #0c0f16;
+      border-radius: 6px;
+      margin: 8px 0;
+    }
+    .desc { margin-top: 7px; font-size: 0.84rem; color: var(--muted); }
+    .specs { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; }
+    .spec {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .recipes, .grid-2, .grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .recipes, .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card[hidden] { display: none; }
+    .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .refs { font-size: 0.82rem; color: var(--crack); margin-bottom: 10px; }
+    .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.89rem; }
+    .card li { margin-bottom: 6px; }
+    .card strong { color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .layer-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .layer-bar span { display: block; height: 100%; }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+
+    code {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .scroll-top {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .scroll-top:hover { border-color: var(--crack); }
+
+    @media (max-width: 860px) {
+      .burger { display: flex; }
+      nav {
+        display: none;
+        position: absolute;
+        top: calc(100% + 1px);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px 16px 16px;
+        background: rgba(11, 13, 18, 0.98);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+      }
+      nav.open { display: flex; }
+      nav a { padding: 10px 12px; font-size: 0.94rem; }
+      nav .btn { margin-top: 6px; padding: 10px 12px; text-align: center; }
+    }
+
+    @media (max-width: 680px) {
+      main { text-align: center; }
+      .head, .legend, .controls, .filter-bar, .specs { justify-content: center; }
+      .label { justify-content: center; text-align: center; }
+      .card ul { text-align: left; display: inline-block; width: 100%; }
+      .badge, .layer-bar { margin-left: auto; margin-right: auto; }
+      .table-wrap { text-align: left; }
+    }
+
+    @media print {
+      header, .controls, .filter-bar, .scroll-top { display: none !important; }
+      body { background: #fff; color: #111; }
+      .card, .item, table, .table-wrap { background: #fff; border-color: #ccc; color: #111; }
+      .desc, .card ul, td, p { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-row">
+      <div class="brand">Labo Drums Complet</div>
+      <button class="burger" id="burgerBtn" type="button" aria-label="Ouvrir le menu des chapitres" aria-expanded="false" aria-controls="mainNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="mainNav" aria-label="Chapitres">
+        <a href="#ondes">1. Ondes</a>
+        <a href="#recettes">2. Recettes</a>
+        <a href="#racks">3. Chaîne FX</a>
+        <a href="#reflexes">4. Réflexes</a>
+        <a href="#layering">5. Layering</a>
+        <a href="#phase-fades">6. Phase &amp; Fades</a>
+        <a href="#stereo-gain">7. Stéréo &amp; Gain</a>
+        <a href="#depannage">8. Dépannage</a>
+        <a href="#organisation">9. Organisation</a>
+        <button class="btn" id="printBtn" type="button">PDF / Imprimer</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Guide complet : Drums, FX, Layering, Phase &amp; Mix</h1>
+    <p>Référence visuelle sans son : formes d’onde par élément, recettes par esthétique, chaîne d’effets ordonnée et racks FX, layering analogique + acoustique, phase/DC offset/fades, Mid/Side &amp; gain staging, dépannage et nommage.</p>
+
+    <section id="ondes">
+      <h2>1. Formes d’onde &amp; zones fréquentielles</h2>
+      <div class="head">
+        <div class="legend">
+          <span class="pill"><i class="dot" style="background:var(--sub)"></i>Sub (20–120 Hz)</span>
+          <span class="pill"><i class="dot" style="background:var(--body)"></i>Corps (120–800 Hz)</span>
+          <span class="pill"><i class="dot" style="background:var(--crack)"></i>Crack (800 Hz–4 kHz)</span>
+          <span class="pill"><i class="dot" style="background:var(--air)"></i>Air (4–20 kHz)</span>
+        </div>
+        <div class="controls">
+          <button class="btn active" id="toggleZones" type="button">Zones : ON</button>
+          <button class="btn" id="clearFocus" type="button">Tout mettre en valeur</button>
+        </div>
+      </div>
+      <div class="list" id="waveList"></div>
+    </section>
+
+    <section id="recettes">
+      <h2>2. Recettes par style (Kit + Traitement + FX)</h2>
+      <p>Cliquez sur un style pour filtrer les recettes et mettre en surbrillance les pistes correspondantes ci-dessus.</p>
+      <div class="filter-bar" id="styleFilters">
+        <button class="btn active" data-style="all" type="button">Tous les styles</button>
+        <button class="btn" data-style="darksynth" data-focus="kick,snare,perc" type="button">Darksynth / Cyber</button>
+        <button class="btn" data-style="indus" data-focus="kick,tomL,perc" type="button">Industriel / EBM</button>
+        <button class="btn" data-style="frenchtouch" data-focus="kick,snare,hatC,hatO" type="button">French Touch / Electro</button>
+        <button class="btn" data-style="house" data-focus="kick,clap,hatC,ride" type="button">House / Deep House</button>
+        <button class="btn" data-style="gfunk" data-focus="kick,snare,hatC" type="button">G-Funk / West Coast</button>
+        <button class="btn" data-style="ambiance" data-focus="tomH,tomL,crash,perc" type="button">Ambiance / Score</button>
+      </div>
+
+      <div class="recipes" id="recipeGrid">
+        <article class="card" data-style="darksynth">
+          <h3>Darksynth / Cyberpunk</h3>
+          <div class="refs">Carpenter Brut, Perturbator</div>
+          <ul>
+            <li><strong>Kit :</strong> kick sec/lourd (queue 180–280 ms) + snare hybride tranchant (attaque 707 + corps tendu).</li>
+            <li><strong>Avant bus :</strong> <em>transient shaper</em> (+2 à +5 dB attaque), <em>hard clip</em> léger (1–3 dB), <em>high-pass</em> 120–160 Hz sur le snare.</li>
+            <li><strong>Bus / Espace :</strong> réverbe courte métallique ou <em>gated</em> (300–700 ms) en <em>send</em> filtré 250 Hz–7 kHz.</li>
+          </ul>
+        </article>
+
+        <article class="card" data-style="indus">
+          <h3>Industriel / EBM</h3>
+          <div class="refs">Gesaffelstein</div>
+          <ul>
+            <li><strong>Kit :</strong> coups carrés, toms graves sombres, percussions métalliques et <em>rims</em> secs.</li>
+            <li><strong>Avant bus :</strong> <em>bitcrush</em> / <em>wavefolder</em> discret en parallèle, EQ chirurgical (Q élevé sur résonances), <em>gate</em> sur la queue.</li>
+            <li><strong>Bus / Espace :</strong> <em>room</em> très serrée + <em>delay</em> ultra-court (3–15 ms) pour la raideur acier.</li>
+          </ul>
+        </article>
+
+        <article class="card" data-style="frenchtouch">
+          <h3>French Touch / Electro</h3>
+          <div class="refs">Daft Punk, Justice</div>
+          <ul>
+            <li><strong>Kit :</strong> kick rond, snare vivant, hi-hats qui respirent avec un léger <em>swing</em> (54–58 %).</li>
+            <li><strong>Avant bus :</strong> compression parallèle (NY, 4:1–8:1, 15–30 % <em>wet</em>), <em>bell</em> douce 180–350 Hz, <em>bus glue</em> qui pompe.</li>
+            <li><strong>Bus / Espace :</strong> <em>sidechain</em> assumé sur nappes/basses + réverbe <em>plate</em> courte.</li>
+          </ul>
+        </article>
+
+        <article class="card" data-style="house">
+          <h3>House / Deep House</h3>
+          <div class="refs">Groove, profondeur &amp; chaleur</div>
+          <ul>
+            <li><strong>Kit :</strong> kick souple, <em>rimshots</em> ou snares feutrés, hats micro-grooves vélocité variable.</li>
+            <li><strong>Avant bus :</strong> <em>low-pass</em> léger (11–15 kHz) sur cymbales dures, enveloppe raccourcie sur toms.</li>
+            <li><strong>Bus / Espace :</strong> <em>send</em> <em>plate</em> / <em>hall</em> avec <em>low-cut</em> 220 Hz et <em>high-cut</em> 6–8 kHz.</li>
+          </ul>
+        </article>
+
+        <article class="card" data-style="gfunk">
+          <h3>G-Funk / West Coast</h3>
+          <div class="refs">Warren G, Twinz, Dr. Dre, Snoop Dogg, Ice Cube</div>
+          <ul>
+            <li><strong>Kit :</strong> kick clair et sec qui laisse la place au sub/basse, snare sec et claquant.</li>
+            <li><strong>Avant bus :</strong> peu de distorsion, <em>transient</em> propre, <em>high-pass</em> net (400–600 Hz) sur les hats.</li>
+            <li><strong>Bus / Espace :</strong> <em>room</em> maîtrisé + <em>headroom</em> généreux (pas de mur de clipping).</li>
+          </ul>
+        </article>
+
+        <article class="card" data-style="ambiance">
+          <h3>Ambiance / Score</h3>
+          <div class="refs">Makeup And Vanity Set, LudoWic</div>
+          <ul>
+            <li><strong>Kit :</strong> toms accordés graves, <em>room mics</em> AD2/GGD, <em>reverse</em> courts (25–80 ms) avant l’impact.</li>
+            <li><strong>Avant bus :</strong> <em>tilt EQ</em> sombre (-1.5 à -3 dB vers 5–10 kHz), enveloppes naturelles.</li>
+            <li><strong>Bus / Espace :</strong> réverbe longue modulée uniquement sur un <em>send</em> <em>ducked</em> par le kick/snare.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="racks">
+      <h2>3. Chaîne d’effets (ordre exact) &amp; Racks FX</h2>
+      <p>L’ordre évite de gonfler les défauts au passage dans la saturation : on nettoie d’abord, on sculpte la matière, puis on colle et on met l’espace en parallèle.</p>
+
+      <div class="card" style="margin-bottom:14px">
+        <span class="badge">Schéma de signal</span>
+        <h3>Ordre recommandé du brut au mix</h3>
+        <div class="specs" style="margin:10px 0 8px;font-size:0.84rem">
+          <span class="spec">1. Trim / Enveloppe</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">2. Phase / Mono</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">3. EQ soustractif</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">4. Transient</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">5. Saturation / Clip</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">6. EQ additif</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">7. Compresseur</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">8. Bus Drums</span>
+          <span style="color:#22d3ee">→</span>
+          <span class="spec">9. Send FX (HPF→LPF→Verb→Duck)</span>
+        </div>
+        <p style="margin:0;font-size:0.85rem">Exception labo : pour du sound design (ex. <em>reverse</em> dans réverbe puis consolidé), cassez l’ordre sur la piste de test, puis repassez sur cette chaîne une fois le coup exporté.</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="card">
+          <span class="badge">Niveau A · Sur chaque couche</span>
+          <h3>1–3. Préparer avant de coller</h3>
+          <ul>
+            <li><strong>1. Trim / Enveloppe :</strong> couper le silence au début, raccourcir les queues qui se chevauchent.</li>
+            <li><strong>2. Phase / Alignement :</strong> vérifier en mono que l’attaque s’additionne (pas de creux).</li>
+            <li><strong>3. EQ soustractif :</strong> enlever résonances, <em>carton</em> ou <em>high-pass</em> sur le clic / corps inutile.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Niveau B · Sur le coup assemblé</span>
+          <h3>4–7. Sculpter &amp; souder</h3>
+          <ul>
+            <li><strong>4. Transient shaper :</strong> ajuster l’attaque ou le <em>sustain</em> (optionnel).</li>
+            <li><strong>5. Saturation / Clip :</strong> créer harmoniques et grain (en parallèle si besoin).</li>
+            <li><strong>6. EQ additif :</strong> renforcer le <em>crack</em>, le corps ou l’air <em>après</em> saturation.</li>
+            <li><strong>7. Compresseur :</strong> tenir les pics et coller les couches.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Niveau C · Bus &amp; Sends</span>
+          <h3>8–9. Colle globale &amp; espace</h3>
+          <ul>
+            <li><strong>8. Bus Drums :</strong> colle légère (compresseur lent) + <em>clipper</em>/limiteur de sécurité.</li>
+            <li><strong>9. Send / Return :</strong> <code>HPF</code> → <code>LPF</code> → <code>Réverbe / Delay</code> → <code>Sidechain</code>.</li>
+            <li><strong>Pourquoi cet ordre :</strong> garde le centre net et évite de noyer le sub.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge">Rack · Snare / Rim / Percs</span>
+          <h3>Glue &amp; Bite</h3>
+          <ul>
+            <li><strong>EQ soustractif :</strong> coupe -2 à -5 dB sur le « carton » (250–500 Hz).</li>
+            <li><strong>Saturation parallèle :</strong> <em>drive</em> doux, 60–80 % <em>dry</em> pour garder l’attaque.</li>
+            <li><strong>Compresseur :</strong> attaque 8–15 ms, <em>release</em> 60–120 ms, ratio 3:1–4:1.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Rack · Darksynth / Indus</span>
+          <h3>Crush &amp; Metal</h3>
+          <ul>
+            <li><strong>Clipper :</strong> 1–4 dB de crête écrêtée sur couche d’attaque ou bus.</li>
+            <li><strong>Filtre :</strong> <em>band-pass</em> ou <em>comb</em> léger (10–25 % <em>wet</em>) pour la couleur.</li>
+            <li><strong>Sécurité :</strong> limiteur en fin de chaîne (-0.5 à -1 dB ceiling).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Rack · Send / Return</span>
+          <h3>Espace Contrôlé</h3>
+          <ul>
+            <li><strong>Filtres amont :</strong> <em>high-pass</em> 180–300 Hz + <em>low-pass</em> 6–9 kHz.</li>
+            <li><strong>Réverbe :</strong> <em>pre-delay</em> 10–35 ms (garde la netteté de l’attaque).</li>
+            <li><strong>Ducking :</strong> compresseur <em>sidechain</em> piloté par kick ou snare (-3 à -6 dB).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="reflexes">
+      <h2>4. Réflexes de labo &amp; cadre légal</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Design vs Mix</h3>
+          <p>Gardez les couches peu brûlées dans le <em>Drum Rack</em> ; assignez les FX extrêmes aux <em>macros</em> (<code>Drive</code>, <code>Tail</code>, <code>Width</code>, <code>Room</code>).</p>
+        </div>
+        <div class="card">
+          <h3>Temps, Vélocité &amp; Phase</h3>
+          <p>Décalez un <em>hat</em> ou une couche de 2–12 ms pour le groove ; vérifiez toujours l’attaque en mono avant de consolider.</p>
+        </div>
+        <div class="card">
+          <h3>Usage perso vs Revente</h3>
+          <p>Parfait pour vos morceaux, lives et beats. Pas de revente en drum kit commercial si des couches proviennent de banques/ROMs sous licence.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="layering">
+      <h2>5. Layering Analogique + Acoustique</h2>
+      <p>Associer la régularité et le grain d’une boîte à rythmes / machine analogique (707, 808, 909, etc.) à la matière vivante d’une batterie acoustique (AD2, GGD, foley).</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Kick</span>
+          <h3>Analogique (poids) + Acoustique (peau)</h3>
+          <div class="layer-bar">
+            <span style="width:65%; background:var(--sub)"></span>
+            <span style="width:35%; background:var(--crack)"></span>
+          </div>
+          <ul>
+            <li><strong>Analogique :</strong> sub/corps constant, enveloppe calée au tempo.</li>
+            <li><strong>Acoustique :</strong> clic de batte filtré en <em>high-pass</em> (100–140 Hz).</li>
+            <li><strong>Phase :</strong> aligner la première crête positive en mono (<code>±0.1–1.5 ms</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Snare</span>
+          <h3>Analogique (snap/bruit) + Acoustique (corps/timbre)</h3>
+          <div class="layer-bar">
+            <span style="width:30%; background:var(--crack)"></span>
+            <span style="width:45%; background:var(--body)"></span>
+            <span style="width:25%; background:var(--air)"></span>
+          </div>
+          <ul>
+            <li><strong>Analogique :</strong> attaque sèche ou bruit <em>vintage</em> pour le repère temporel.</li>
+            <li><strong>Acoustique :</strong> fût + timbre AD2/GGD pour le bois et la largeur.</li>
+            <li><strong>Queue :</strong> une seule queue longue dominante ; <em>gate</em> ou coupe l’autre.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Hi-Hats &amp; Cymbales</span>
+          <h3>Analogique (débit) + Acoustique (air/room)</h3>
+          <div class="layer-bar">
+            <span style="width:45%; background:var(--crack)"></span>
+            <span style="width:55%; background:var(--air)"></span>
+          </div>
+          <ul>
+            <li><strong>Analogique :</strong> <em>closed hat</em> tranchant qui tient la grille.</li>
+            <li><strong>Acoustique :</strong> <em>overhead</em> / <em>room</em> léger pour le réalisme.</li>
+            <li><strong>Équilibre :</strong> baisser l’acoustique en <em>side</em> si le haut devient agressif.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Toms &amp; Percs</span>
+          <h3>Acoustique (résonance) + Analogique (impact)</h3>
+          <div class="layer-bar">
+            <span style="width:55%; background:var(--body)"></span>
+            <span style="width:45%; background:var(--sub)"></span>
+          </div>
+          <ul>
+            <li><strong>Acoustique :</strong> fûts sombres ou <em>room mics</em> pour le relief des <em>fills</em>.</li>
+            <li><strong>Analogique :</strong> <em>tom</em> court ou <em>rim</em> calé sur l’attaque pour percer.</li>
+            <li><strong>Accordage :</strong> fondamentale sur la tonique, la quarte ou la quinte.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="phase-fades">
+      <h2>6. Phase, alignement visuel, DC offset &amp; fades</h2>
+      <p>Avant de consolider un coup issu de layering (707 + AD2/GGD + foley), vérifiez l’addition des crêtes en mono et la propreté des bords de clip.</p>
+
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="card">
+          <span class="badge">Phase alignée</span>
+          <h3>Somme franche (pic net)</h3>
+          <canvas class="phase" id="phaseAlignedCanvas" width="360" height="92"></canvas>
+          <ul>
+            <li>Les deux couches montent et descendent ensemble : l’attaque gagne en impact.</li>
+            <li>Si l’inversion de phase (<code>Ø</code>) donne un pic plus haut en mono, gardez-la.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Déphasage ~180°</span>
+          <h3>Annulation / creux</h3>
+          <canvas class="phase" id="phaseCancelCanvas" width="360" height="92"></canvas>
+          <ul>
+            <li>Les crêtes s’opposent : le sub ou le corps s’effondre au passage en mono.</li>
+            <li>Corrigez par inversion de polarité ou micro-décalage (<code>0.1–2.5 ms</code>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Comb filtering</span>
+          <h3>Peigne / filtre en peigne</h3>
+          <canvas class="phase" id="phaseCombCanvas" width="360" height="92"></canvas>
+          <ul>
+            <li>Un léger décalage temporel creuse des bandes précises (effet « tuyau » ou métallique).</li>
+            <li>OK uniquement si c’est un choix esthétique assumé ; sinon recalez les transitoires.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Bords de clip</span>
+          <h3>Fades d’entrée &amp; de sortie</h3>
+          <ul>
+            <li><strong>Fade-in (1–5 ms) :</strong> supprime le clic de coupe sur un sample mal tranché (gardez <code>0 ms</code> uniquement si vous voulez un <em>pop</em> volontaire).</li>
+            <li><strong>Fade-out / Crossfade :</strong> évite la coupure sèche sur la queue d’un snare, d’un tom ou d’un <em>hat</em> ouvert.</li>
+            <li><strong>Zero-crossing :</strong> coupez idéalement là où l’onde traverse le zéro quand vous hachez une boucle.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Centre décalé</span>
+          <h3>DC offset (décalage continu)</h3>
+          <ul>
+            <li><strong>Ce que c’est :</strong> la moyenne de l’onde est au-dessus ou en dessous de <code>0</code> (forme d’onde « poussée » d’un côté).</li>
+            <li><strong>Risque :</strong> perte de <em>headroom</em>, clics au lancement/arrêt et pompage inutile dans les compresseurs ou <em>clippers</em>.</li>
+            <li><strong>Correction :</strong> fonction <em>Remove DC Offset</em> / réparation du sample, ou <em>high-pass</em> très bas (<code>15–25 Hz</code>) hors sub critique.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="stereo-gain">
+      <h2>7. Graves, Mid/Side, ducking &amp; gain staging</h2>
+      <p>Repères de place dans le spectre stéréo, d’interactions entre drums et basses, et de niveaux de travail avant mastering.</p>
+
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="card">
+          <span class="badge">Mid / Side</span>
+          <h3>Répartition stéréo du kit</h3>
+          <ul>
+            <li><strong>Mid (Mono) :</strong> sub/kick sous <code>100–130 Hz</code>, fondamentale du snare, caisse claire principale.</li>
+            <li><strong>Contrôlé :</strong> toms (légère ouverture, évitez les extrêmes), <em>room</em> de batterie modérée.</li>
+            <li><strong>Side (Largeur) :</strong> <em>room mics</em> filtrés, <em>claps</em> doublés, <em>hats</em>/<em>rides</em>/<em>crashes</em> (coupez le bas des <em>Sides</em>).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Ducking / Sidechain</span>
+          <h3>Interactions clés</h3>
+          <ul>
+            <li><strong>Kick ↔ Basse :</strong> <em>sidechain</em> court (<code>-2 à -6 dB</code>, relâchement calé au tempo) ou EQ dynamique sur la zone du kick.</li>
+            <li><strong>Snare ↔ Nappes / Leads :</strong> léger <em>ducking</em> (<code>-1 à -3 dB</code>) sur les médiums/haut-médiums pour laisser passer le <em>crack</em>.</li>
+            <li><strong>Send Réverbe :</strong> <em>ducking</em> piloté par kick/snare pour garder l’attaque sèche puis laisser filer la queue.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge">Niveaux de travail</span>
+          <h3>Gain staging &amp; LUFS repères</h3>
+          <ul>
+            <li><strong>Pistes / Couches :</strong> visez des crêtes autour de <code>-12 à -6 dBFS</code> avant bus (évitez de saturer l’entrée des plugins).</li>
+            <li><strong>Bus Drums :</strong> gardez du <em>headroom</em> (<code>~3–6 dB</code> de marge avant limiteur final, sauf <em>clipping</em> assumé).</li>
+            <li><strong>LUFS (indicatif) :</strong> mix brut souvent vers <code>-14 à -10 LUFS</code> ; masters très poussés (Darksynth/Electro/Indus) plus hauts, G-Funk/Ambiance plus dynamiques.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contexte</th>
+              <th>Sub / Kick</th>
+              <th>Largeur stéréo</th>
+              <th>Dynamique / Loudness</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Darksynth / Cyber / Indus</strong></td>
+              <td>Mono strict sous <code>120 Hz</code>, impact franc</td>
+              <td>Centre tranchant, <em>FX</em> courts sur les côtés</td>
+              <td>Crêtes tenues, <em>clipping</em> léger assumé</td>
+            </tr>
+            <tr>
+              <td><strong>French Touch / House / Electro</strong></td>
+              <td>Rond et calé au <em>sidechain</em> de basse</td>
+              <td><em>Bus</em> vivant, <em>hats</em>/<em>plates</em> aérés</td>
+              <td>Pompage contrôlé, <em>groove</em> avant le plafond</td>
+            </tr>
+            <tr>
+              <td><strong>G-Funk / West Coast</strong></td>
+              <td>Sec, laisse respirer le sub/synthé basse</td>
+              <td><em>Room</em> sobre, <em>snare</em> centré et net</td>
+              <td>Bonne réserve de crêtes, peu d’écrasement</td>
+            </tr>
+            <tr>
+              <td><strong>Ambiance / Score</strong></td>
+              <td>Toms graves sombres, enveloppes souples</td>
+              <td>Espaces profonds mais <em>duckés</em> sous l’impact</td>
+              <td>Écarts marqués entre passages calmes et frappes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="depannage">
+      <h2>8. Dépannage rapide (ce qu’on voit / entend)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symptôme</th>
+              <th>Cause fréquente</th>
+              <th>Action corrective</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sub qui bave / pompe</strong></td>
+              <td>Queues de kick + basse + tom bas qui se chevauchent</td>
+              <td>Raccourcir le <em>decay</em>, vérifier la mono sous 120 Hz, <em>sidechain</em> léger.</td>
+            </tr>
+            <tr>
+              <td><strong>Snare « en carton »</strong></td>
+              <td>Accumulation de résonances 250–500 Hz</td>
+              <td>EQ soustractif (-2 à -5 dB) sur la couche la moins utile, garder le crack.</td>
+            </tr>
+            <tr>
+              <td><strong>Attaque creuse / floue</strong></td>
+              <td>Déphasage entre couches analogiques et acoustiques</td>
+              <td>Inverser la phase ou décaler d’1–3 ms jusqu’au pic maximal en mono.</td>
+            </tr>
+            <tr>
+              <td><strong>Dureté / fatigue d’oreille</strong></td>
+              <td>Saturation + cymbales/timbres non filtrés (3–8 kHz)</td>
+              <td><em>Low-pass</em> doux sur le <em>send</em> réverbe, baisser le <em>drive</em> sur les hats.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="organisation">
+      <h2>9. Organisation de vos kits perso</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Convention de nommage (usage perso)</h3>
+          <ul>
+            <li><code>[Style]_[Elem]_[Caractere]_[Note/BPM]</code></li>
+            <li>Exemple : <code>DARK_SNARE_707-AD2-CLIP_D2.wav</code></li>
+            <li>Exemple : <code>GFUNK_KICK_DRY-SUB_F1.wav</code></li>
+            <li>Exemple : <code>INDUS_TOML_GATE-METAL_A1.wav</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Routine de consolidation (10 min)</h3>
+          <ul>
+            <li>Exporter 2–3 variantes par coup (<em>Dry</em>, <em>Clip</em>, <em>Long</em>).</li>
+            <li>Conserver le projet/Rack source intact pour réajuster la phase si besoin.</li>
+            <li>Tester le kit sur une boucle basse + lead avant de le figer.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Remonter en haut">↑</button>
+
+  <script>
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const ITEMS = [
+      { id: "kick", name: "Kick", meta: "45% • mono sous ~120 Hz", desc: "Clic net pour l’impact, sub court pour éviter de baver avec la basse.", specs: ["HPF: 25–35 Hz", "Pic: 45–85 Hz", "Decay: 160–350 ms"], type: "kick", len: 0.45, zones: [[0,0.08,"rgba(34,211,238,0.28)","Crack"], [0.08,0.75,"rgba(255,59,107,0.30)","Sub"], [0.75,1,"rgba(245,158,11,0.16)","Corps"]] },
+      { id: "snare", name: "Snare", meta: "68% • attaque + corps", desc: "Crack (707 / rim) pour traverser, corps (AD2/GGD) pour l’épaisseur, sans empiler deux queues longues.", specs: ["HPF: 100–160 Hz", "Corps: 180–450 Hz", "Snap: 1.5–4 kHz"], type: "snare", len: 0.68, zones: [[0,0.12,"rgba(34,211,238,0.30)","Crack"], [0.12,0.38,"rgba(245,158,11,0.28)","Corps"], [0.38,1,"rgba(52,211,153,0.18)","Air"]] },
+      { id: "clap", name: "Clap", meta: "50% • multi-transitoires", desc: "Élargit les temps pairs ou épaissit un snare trop fin.", specs: ["HPF: 180–300 Hz", "Largeur: 1–3.5 kHz"], type: "clap", len: 0.50, zones: [[0,0.28,"rgba(34,211,238,0.28)","Crack"], [0.28,1,"rgba(245,158,11,0.22)","Corps"]] },
+      { id: "hatC", name: "Hi-Hat fermé", meta: "24% • groove serré", desc: "Débit et précision ; coupe-bas net pour laisser de la place aux leads et voix.", specs: ["HPF: 400–900 Hz", "Air: 7–16 kHz"], type: "hatC", len: 0.24, zones: [[0,0.25,"rgba(34,211,238,0.20)","Crack"], [0.25,1,"rgba(52,211,153,0.28)","Air"]] },
+      { id: "hatO", name: "Hi-Hat ouvert", meta: "76% • respiration", desc: "Ouvre un contretemps ou une fin de mesure sans manger le coup suivant.", specs: ["HPF: 350–700 Hz", "LPF: 12–18 kHz"], type: "hatO", len: 0.76, zones: [[0,1,"rgba(52,211,153,0.26)","Air"]] },
+      { id: "tomH", name: "Tom haut", meta: "55% • fût accordé", desc: "Transitions et fills ; accorder en quarte, quinte ou note du morceau.", specs: ["Fondamentale: 140–240 Hz", "Attaque: 2–5 kHz"], type: "tom", freq: 190, len: 0.55, zones: [[0,0.14,"rgba(34,211,238,0.22)","Crack"], [0.14,0.82,"rgba(245,158,11,0.30)","Corps"], [0.82,1,"rgba(255,59,107,0.18)","Sub"]] },
+      { id: "tomL", name: "Tom bas", meta: "80% • transition grave", desc: "Plus sombre et ample : drops, scores et accents industriels.", specs: ["Fondamentale: 65–120 Hz", "Mono sous 110 Hz"], type: "tom", freq: 95, len: 0.80, zones: [[0,0.12,"rgba(34,211,238,0.20)","Crack"], [0.12,0.9,"rgba(255,59,107,0.30)","Sub"]] },
+      { id: "ride", name: "Ride", meta: "100% • motif continu", desc: "Liant rythmique ; surveiller le haut-médium sous saturation.", specs: ["Ping: 2.5–5 kHz", "Wash: 6–14 kHz"], type: "ride", len: 1.0, zones: [[0,0.15,"rgba(245,158,11,0.20)","Corps"], [0.15,1,"rgba(52,211,153,0.26)","Air"]] },
+      { id: "crash", name: "Crash", meta: "98% • entrée de section", desc: "Pic d’ouverture puis traîne ; filtrer le bas et envoyer sur le bus d’espace.", specs: ["HPF: 250–500 Hz", "Send Duck: -3/-6 dB"], type: "crash", len: 0.98, zones: [[0,0.18,"rgba(34,211,238,0.22)","Crack"], [0.18,1,"rgba(52,211,153,0.25)","Air"]] },
+      { id: "perc", name: "Perc / SFX", meta: "64% • couleur & relief", desc: "Foley, room mic haché ou reverse court pour casser la boucle.", specs: ["Reverse: 25–80 ms", "Bus: Espace contrôlé"], type: "perc", len: 0.64, zones: [[0,0.45,"rgba(245,158,11,0.24)","Corps"], [0.45,1,"rgba(52,211,153,0.18)","Air"]] }
+    ];
+
+    function sample(type, t, r, freq = 120) {
+      if (type === "kick") {
+        const p = 52 + 150 * Math.exp(-t * 28);
+        return Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * p * t * 0.45) * Math.exp(-t * 4.5) * 1.05 + (r * 2 - 1) * Math.exp(-t * 55) * 0.65));
+      }
+      if (type === "snare") {
+        return Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 14) * 0.6 + (r * 2 - 1) * Math.exp(-t * 5.2) * 0.95 + (r * 2 - 1) * Math.exp(-t * 36) * 0.45));
+      }
+      if (type === "clap") {
+        const b = Math.exp(-Math.pow((t - 0.02) * 90, 2)) * 0.6 + Math.exp(-Math.pow((t - 0.06) * 85, 2)) * 0.75 + Math.exp(-Math.pow((t - 0.10) * 75, 2)) * 0.9;
+        return Math.max(-1, Math.min(1, b * 0.75 + (r * 2 - 1) * Math.exp(-t * 6.5) * 0.65));
+      }
+      if (type === "tom") {
+        const p = freq + 85 * Math.exp(-t * 18);
+        return Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * p * t * 0.8) * Math.exp(-t * 4.2) + (r * 2 - 1) * Math.exp(-t * 32) * 0.25));
+      }
+      if (type === "hatC" || type === "hatO") {
+        const env = Math.exp(-t * (type === "hatC" ? 13 : 3.6));
+        return Math.max(-1, Math.min(1, ((r * 2 - 1) * 0.9 + Math.sin(2 * Math.PI * 7200 * t) * 0.25) * env));
+      }
+      if (type === "ride" || type === "crash") {
+        const env = Math.exp(-t * (type === "ride" ? 2.1 : 2.6));
+        return Math.max(-1, Math.min(1, ((r * 2 - 1) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 19 * t)) + Math.sin(2 * Math.PI * 3400 * t) * Math.exp(-t * 9) * 0.35) * env));
+      }
+      return Math.max(-1, Math.min(1, ((r * 2 - 1) * 0.75 + Math.sin(2 * Math.PI * 420 * t) * Math.exp(-t * 12) * 0.35) * Math.exp(-t * 4.5)));
+    }
+
+    function drawAll(showZones) {
+      const list = document.getElementById("waveList");
+      list.innerHTML = "";
+      ITEMS.forEach((it, idx) => {
+        const box = document.createElement("div");
+        box.className = "item";
+        box.dataset.id = it.id;
+        box.innerHTML = `<div class="label"><span>${it.name}</span><span>${it.meta}</span></div>`;
+        const c = document.createElement("canvas");
+        c.className = "wave";
+        c.width = 1120;
+        c.height = 76;
+        box.appendChild(c);
+
+        const desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = it.desc;
+        box.appendChild(desc);
+
+        const specs = document.createElement("div");
+        specs.className = "specs";
+        it.specs.forEach((s) => {
+          const sp = document.createElement("span");
+          sp.className = "spec";
+          sp.textContent = s;
+          specs.appendChild(sp);
+        });
+        box.appendChild(specs);
+
+        list.appendChild(box);
+
+        const ctx = c.getContext("2d");
+        const w = c.width * it.len;
+        const h = c.height;
+        const midL = h * 0.28;
+        const midR = h * 0.74;
+        const amp = h * 0.24;
+
+        ctx.fillStyle = "#0c0f16";
+        ctx.fillRect(0, 0, c.width, h);
+
+        if (showZones) {
+          for (const [s, e, col, txt] of it.zones) {
+            ctx.fillStyle = col;
+            ctx.fillRect(s * w, 0, (e - s) * w, h);
+            ctx.fillStyle = "rgba(255,255,255,0.86)";
+            ctx.font = "600 10px ui-monospace, monospace";
+            ctx.fillText(txt, s * w + 5, h - 5);
+          }
+        }
+
+        const rand = mulberry32(400 + idx * 97);
+        ctx.strokeStyle = "#eef2f7";
+        ctx.lineWidth = 1.1;
+        for (let x = 1; x < w - 1; x += 1.5) {
+          const t = x / w;
+          const sL = sample(it.type, t, rand(), it.freq);
+          const sR = sample(it.type, Math.min(1, t + 0.004), rand(), it.freq);
+          ctx.beginPath(); ctx.moveTo(x, midL - sL * amp); ctx.lineTo(x, midL + sL * amp); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, midR - sR * amp); ctx.lineTo(x, midR + sR * amp); ctx.stroke();
+        }
+      });
+    }
+
+    let currentFocus = null;
+
+    function applyFocus(ids) {
+      document.querySelectorAll("#waveList .item").forEach((el) => {
+        const match = !ids || ids.includes(el.dataset.id);
+        el.classList.toggle("focus", Boolean(ids && match));
+        el.style.opacity = match ? "1" : "0.32";
+      });
+    }
+
+    const zoneBtn = document.getElementById("toggleZones");
+    zoneBtn.addEventListener("click", () => {
+      zoneBtn.classList.toggle("active");
+      const on = zoneBtn.classList.contains("active");
+      zoneBtn.textContent = `Zones : ${on ? "ON" : "OFF"}`;
+      drawAll(on);
+      applyFocus(currentFocus);
+    });
+
+    document.getElementById("clearFocus").addEventListener("click", () => {
+      currentFocus = null;
+      applyFocus(null);
+      document.querySelectorAll("#styleFilters .btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#recipeGrid .card").forEach((c) => (c.hidden = false));
+    });
+
+    document.querySelectorAll("#styleFilters .btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const style = btn.dataset.style;
+        document.querySelectorAll("#styleFilters .btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll("#recipeGrid .card").forEach((card) => {
+          card.hidden = style !== "all" && card.dataset.style !== style;
+        });
+        currentFocus = btn.dataset.focus ? btn.dataset.focus.split(",") : null;
+        applyFocus(currentFocus);
+      });
+    });
+
+    function drawPhasePair(canvasId, mode) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const w = c.width;
+      const h = c.height;
+      const mid = h / 2;
+
+      ctx.fillStyle = "#0c0f16";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, mid);
+      ctx.lineTo(w, mid);
+      ctx.stroke();
+
+      const ptsA = [];
+      const ptsB = [];
+      const ptsSum = [];
+
+      for (let x = 0; x < w; x++) {
+        const t = x / w;
+        const env = Math.exp(-t * 2.4) * Math.min(1, t * 18);
+        const freq = 0.14 + t * 0.05;
+        const a = Math.sin(x * freq) * env * 22;
+
+        let b = a;
+        if (mode === "cancel") b = -a;
+        if (mode === "comb") b = Math.sin((x - 5.5) * freq) * env * 22;
+
+        ptsA.push(mid + a);
+        ptsB.push(mid + b);
+        ptsSum.push(mid + (a + b) * 0.62);
+      }
+
+      const strokePts = (arr, color, width, alpha = 1) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        arr.forEach((y, x) => (x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      strokePts(ptsA, "#22d3ee", 1.2, 0.55);
+      strokePts(ptsB, "#f59e0b", 1.2, 0.55);
+      strokePts(ptsSum, mode === "cancel" ? "#ff3b6b" : "#34d399", 2.2, 1);
+    }
+
+    // Menu burger mobile
+    const burgerBtn = document.getElementById("burgerBtn");
+    const mainNav = document.getElementById("mainNav");
+    function setMenuOpen(open) {
+      mainNav.classList.toggle("open", open);
+      burgerBtn.setAttribute("aria-expanded", String(open));
+    }
+    burgerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(!mainNav.classList.contains("open"));
+    });
+    mainNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+    document.addEventListener("click", (e) => {
+      if (!mainNav.contains(e.target) && !burgerBtn.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    });
+
+    // Scroll to top classique
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    window.addEventListener("scroll", () => {
+      scrollTopBtn.classList.toggle("visible", window.scrollY > 320);
+    }, { passive: true });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      setMenuOpen(false);
+      window.print();
+    });
+
+    drawAll(true);
+    drawPhasePair("phaseAlignedCanvas", "aligned");
+    drawPhasePair("phaseCancelCanvas", "cancel");
+    drawPhasePair("phaseCombCanvas", "comb");
+  </script>
+</body>
+</html>
