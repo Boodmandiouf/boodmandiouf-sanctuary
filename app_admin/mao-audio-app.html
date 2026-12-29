@@ -1698,6 +1698,19 @@ body.light-mode .tool-btn-gear-mao:hover {
 .mao-filter-toggle.is-active { background:var(--accent-color); color:#fff; border-color:var(--accent-color); }
 .mao-filter-toggle.is-active .mao-pill { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.4); color:#fff; }
 .mao-subnav { display:flex; flex-wrap:wrap; gap:7px; padding:10px; margin-bottom:18px; border:1px solid var(--border-color); background:var(--panel-bg); }
+.mao-projects-menu { width:100%; margin:4px 0; }
+.mao-projects-menu summary { display:flex; align-items:center; gap:8px; padding:10px 12px; color:var(--text-muted); cursor:pointer; font:500 13.5px Inter,sans-serif; border-radius:8px; }
+.mao-projects-menu summary:hover { color:var(--text-primary); background:var(--card); }
+.mao-projects-menu-list { display:flex; flex-direction:column; gap:4px; padding:4px 0 4px 12px; }
+#maoProjectsMenuList { display:flex; flex-direction:column; gap:4px; }
+.mao-projects-menu-item { text-align:left; padding:8px 10px; background:transparent; border:0; color:var(--text-muted); cursor:pointer; border-radius:8px; font:inherit; }
+.mao-projects-menu-item:hover,.mao-projects-menu-item.active { color:var(--text-primary); background:var(--card); }
+.mao-projects-menu-empty { padding:8px 10px; color:var(--text-muted); font-size:.8rem; }
+.mao-center-action { grid-column:1/-1; justify-self:center; }
+.mao-project-actions { margin-top:14px; border:1px solid var(--border-color); border-radius:6px; padding:10px; background:var(--panel-bg); }
+.mao-project-actions summary { cursor:pointer; color:var(--text-primary); font-weight:700; padding:8px 0; }
+.mao-project-actions .mao-task-list { margin-top:8px; }
+.mao-kanban-card.is-done .mao-kanban-card-title { text-decoration:line-through; opacity:.55; }
 .mao-global-filters { display:flex; flex-wrap:wrap; gap:8px; padding:12px; margin:0 0 14px; box-sizing:border-box; max-width:100%; border:1px solid var(--border-color); border-radius:6px; background:var(--panel-bg); box-shadow:0 8px 20px rgba(0,0,0,.15); animation:maoFilterIn .18s ease-out; }
 @keyframes maoFilterIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 .mao-global-filters[hidden] { display:none; }
@@ -2201,7 +2214,14 @@ body .page-section{padding:0 0 96px!important}
       <button class="mao-tab" data-mao-view="composition" onclick="switchMaoView('composition')"><i class="fas fa-music"></i> COMPOSITION</button>
       <button class="mao-tab" data-mao-view="mixage" onclick="switchMaoView('mixage')"><i class="fas fa-sliders-h"></i> MIXAGE</button>
       <button class="mao-tab" data-mao-view="mastering" onclick="switchMaoView('mastering')"><i class="fas fa-wave-square"></i> MASTERING</button>
-      <button class="mao-tab" data-mao-view="projects" onclick="switchMaoView('projects')"><i class="fas fa-folder-open"></i> PROJETS</button>
+      <details class="mao-projects-menu" id="maoProjectsMenu">
+        <summary><i class="fas fa-folder-open"></i> Projet</summary>
+        <div class="mao-projects-menu-list">
+          <button type="button" class="mao-projects-menu-item" onclick="switchMaoView('projects')"><i class="fas fa-folder-open"></i> Tous les projets</button>
+          <div id="maoProjectsMenuList"></div>
+          <button type="button" class="mao-projects-menu-item" onclick="maoOpenProjectCreator()"><i class="fas fa-folder-plus"></i> Créer un projet</button>
+        </div>
+      </details>
       <button class="mao-tab" data-mao-view="resources" onclick="switchMaoView('resources')"><i class="fas fa-book"></i> RESSOURCES</button>
     </nav>
 
@@ -3417,7 +3437,7 @@ function maoKanbanCardHTML(task) {
   const priorityClass = task.priority === "Urgente" ? "urgent" : task.priority === "Haute" ? "high" : "";
   const colors = { turquoise:"Turquoise", blue:"Bleu", violet:"Violet", amber:"Ambre", coral:"Corail" };
   const color = colors[task.color] ? task.color : "turquoise";
-  return `<article class="mao-kanban-card" draggable="true" data-task-id="${maoEscape(task.id)}" data-task-color="${color}" ondragstart="maoKanbanDragStart(event,'${maoEscape(task.id)}')" ondragend="maoKanbanDragEnd(event)">
+  return `<article class="mao-kanban-card ${task.status === "done" ? "is-done" : ""}" draggable="true" data-task-id="${maoEscape(task.id)}" data-task-color="${color}" ondragstart="maoKanbanDragStart(event,'${maoEscape(task.id)}')" ondragend="maoKanbanDragEnd(event)">
     <div class="mao-kanban-card-title">${maoEscape(task.title)}</div>
     <div class="mao-kanban-card-meta"><span class="mao-pill ${priorityClass}">${maoEscape(task.priority || "Normale")}</span>${task.notes ? `<span class="mao-note-indicator" title="Notes : ${maoEscape(maoNoteSummary(task.notes).slice(0,120))}" aria-label="Notes disponibles"><i class="fas fa-note-sticky"></i></span>` : ""}${task.dueDate ? `<span class="mao-pill">Échéance : ${maoEscape(task.dueDate)}</span>` : ""}</div>
     <div class="mao-kanban-card-actions"><button class="mao-day-priority-btn ${maoGetDailyPriority()?.taskId === task.id ? "is-set" : ""}" title="Priorité du jour" onclick="maoSetDailyPriority('${maoEscape(task.id)}')"><i class="fas fa-bullseye"></i></button><button class="mao-icon-btn" title="Revenir au statut précédent" aria-label="Revenir au statut précédent" onclick="maoUndoTaskStatus('${maoEscape(task.id)}')"><i class="fas fa-arrow-left"></i></button><button class="mao-icon-btn" title="Passer au statut suivant" aria-label="Passer au statut suivant" onclick="maoCycleTaskStatus('${maoEscape(task.id)}')"><i class="fas fa-arrow-right"></i></button><button class="mao-icon-btn" title="Modifier" onclick="maoEditTask('${maoEscape(task.id)}')"><i class="fas fa-pen"></i></button><button class="mao-icon-btn" title="Supprimer" onclick="maoDeleteTask('${maoEscape(task.id)}')"><i class="fas fa-trash"></i></button></div>
@@ -3486,6 +3506,11 @@ function maoKanbanDrop(event, status) {
   if (!task) return;
   maoSetTaskStatus(task, status);
 }
+function maoRenderProjectsMenu() {
+  const list = document.getElementById("maoProjectsMenuList");
+  if (!list) return;
+  list.innerHTML = maoState.projects.map(p => `<button type="button" class="mao-projects-menu-item ${maoState.selectedProjectId === p.id ? "active" : ""}" onclick="maoOpenProjectById('${maoEscape(p.id)}')">${maoEscape(p.name)}</button>`).join("") || '<span class="mao-projects-menu-empty">Aucun projet</span>';
+}
 function maoRenderProjects() {
   const list = document.getElementById("maoProjectList");
   if (!list) return;
@@ -3494,6 +3519,7 @@ function maoRenderProjects() {
     return `<button type="button" class="mao-project-card ${maoState.selectedProjectId === p.id ? "selected" : ""}" onclick="maoSelectProject('${p.id}')"><h4>${maoEscape(p.name)}</h4><p>${maoEscape(p.status)} · ${done}/${tasks.length} tâches terminées</p><p>${p.bpm ? maoEscape(p.bpm) + " BPM" : "BPM non défini"} ${p.key ? "· " + maoEscape(p.key) : ""}</p></button>`;
   }).join("") || '<div class="mao-empty">Aucun projet pour le moment.<div class="mao-empty-actions"><button type="button" class="mao-action-btn" onclick="maoOpenProjectCreator()"><i class="fas fa-folder-plus"></i> Créer un projet</button></div></div>';
   maoRenderProjectOptions();
+  maoRenderProjectsMenu();
   maoRenderProjectDetail();
 }
 function maoRenderProjectDetail() {
@@ -3504,8 +3530,8 @@ function maoRenderProjectDetail() {
   box.hidden = false;
   const tasks = maoState.tasks.filter(t => t.projectId === p.id);
   box.innerHTML = `<div class="mao-panel-heading"><div><p class="mao-eyebrow">FICHE PROJET</p><h3>${maoEscape(p.name)}</h3></div><button class="mao-icon-btn" onclick="maoDeleteProject('${p.id}')" title="Supprimer le projet et ses tâches"><i class="fas fa-trash"></i></button></div>
-    <div class="mao-form-grid"><label>Statut<select id="maoDetailStatus"><option ${p.status==="En cours"?"selected":""}>En cours</option><option ${p.status==="En pause"?"selected":""}>En pause</option><option ${p.status==="À reprendre"?"selected":""}>À reprendre</option><option ${p.status==="Terminé"?"selected":""}>Terminé</option></select></label><label>BPM<input id="maoDetailBpm" value="${maoEscape(p.bpm || "")}"></label><label>Tonalité<input id="maoDetailKey" value="${maoEscape(p.key || "")}"></label><label>Référence<input id="maoDetailRef" value="${maoEscape(p.reference || "")}"></label><label class="mao-form-wide">Notes<textarea id="maoDetailNotes">${maoEscape(p.notes || "")}</textarea></label><button class="mao-primary-btn" onclick="maoSaveProjectDetail('${p.id}')">ENREGISTRER LA FICHE</button><button class="mao-action-btn" onclick="openMaoTaskForm(null,'${p.id}')">+ AJOUTER UNE TÂCHE</button></div>
-    <h4>Actions de ce projet (${tasks.length})</h4><div class="mao-task-list">${tasks.map(maoTaskHTML).join("") || maoEmptyTaskActions(p.id)}</div>`;
+    <div class="mao-form-grid"><label>Statut<select id="maoDetailStatus"><option ${p.status==="En cours"?"selected":""}>En cours</option><option ${p.status==="En pause"?"selected":""}>En pause</option><option ${p.status==="À reprendre"?"selected":""}>À reprendre</option><option ${p.status==="Terminé"?"selected":""}>Terminé</option></select></label><label>BPM<input id="maoDetailBpm" value="${maoEscape(p.bpm || "")}"></label><label>Tonalité<input id="maoDetailKey" value="${maoEscape(p.key || "")}"></label><label>Référence<input id="maoDetailRef" value="${maoEscape(p.reference || "")}"></label><label class="mao-form-wide">Notes<textarea id="maoDetailNotes">${maoEscape(p.notes || "")}</textarea></label><button class="mao-primary-btn" onclick="maoSaveProjectDetail('${p.id}')">ENREGISTRER LA FICHE</button><button class="mao-action-btn mao-center-action" onclick="openMaoTaskForm(null,'${p.id}')">+ AJOUTER UNE TÂCHE</button></div>
+    <details class="mao-project-actions" open><summary>Actions de ce projet (${tasks.length})</summary><div class="mao-task-list">${tasks.map(maoTaskHTML).join("") || maoEmptyTaskActions(p.id)}</div></details>`;
 }
 function maoSelectProject(id) {
   maoState.selectedProjectId = id;
